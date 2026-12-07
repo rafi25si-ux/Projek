@@ -119,12 +119,14 @@
                     <th colspan="3" class="text-end fw-normal">Subtotal</th>
                     <td class="text-end">Rp {{ number_format($subtotal, 0, ',', '.') }}</td>
                 </tr>
-                <tr>
-                    <th colspan="3" class="text-end fw-normal text-success">
-                        Diskon {{ $reservasi->promo ? '(' . $reservasi->promo->kode . ')' : '' }}
-                    </th>
-                    <td class="text-end text-success">- Rp {{ number_format($reservasi->diskon ?? 0, 0, ',', '.') }}</td>
-                </tr>
+                @if(($reservasi->diskon ?? 0) > 0)
+                    <tr>
+                        <th colspan="3" class="text-end fw-normal text-success">
+                            Diskon {{ $reservasi->promo ? '(' . $reservasi->promo->kode . ')' : '' }}
+                        </th>
+                        <td class="text-end text-success">- Rp {{ number_format($reservasi->diskon, 0, ',', '.') }}</td>
+                    </tr>
+                @endif
                 <tr class="table-warning">
                     <th colspan="3" class="text-end fs-5">Total Dibayar</th>
                     <th class="text-end fs-5">Rp {{ number_format($totalBayar, 0, ',', '.') }}</th>

@@ -123,18 +123,93 @@
 
         /* Background Kalem Panel Admin */
         .admin-main-wrapper {
+            min-width: 0;
             background:
                 radial-gradient(circle at 85% 15%, rgba(255, 193, 7, 0.08) 0%, transparent 45%),
                 radial-gradient(circle at 15% 85%, rgba(24, 26, 31, 0.05) 0%, transparent 45%),
                 linear-gradient(180deg, rgba(244, 246, 249, 0.90) 0%, rgba(244, 246, 249, 0.94) 100%),
                 url('https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1600&q=80') center/cover fixed no-repeat;
         }
+
+        /* Komponen Admin Selaras */
+        .admin-card {
+            border-radius: 1rem;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.06);
+            background: #ffffff;
+        }
+        .admin-card-dark-header {
+            background: linear-gradient(135deg, #1b1d23 0%, #14161b 100%);
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255, 193, 7, 0.22);
+            padding: 1rem 1.25rem;
+        }
+        .table-admin thead th {
+            background-color: #16181d;
+            color: #f8f9fa;
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: none;
+            padding: 0.95rem 1rem;
+        }
+        .table-admin tbody td {
+            padding: 0.95rem 1rem;
+            border-bottom: 1px solid #f1f3f5;
+            vertical-align: middle;
+        }
+        .table-admin tbody tr:hover {
+            background-color: rgba(255, 193, 7, 0.04);
+        }
+        .btn-admin-gold {
+            background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+            border: none;
+            color: #12141a;
+            font-weight: 700;
+            border-radius: 10px;
+            transition: box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .btn-admin-gold:hover {
+            filter: brightness(1.06);
+            color: #090a0d;
+            box-shadow: 0 6px 18px rgba(255, 193, 7, 0.32);
+        }
+        .alert {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        }
+        .pagination .page-link {
+            color: #181a1f;
+            border-radius: 8px;
+            margin: 0 2px;
+            border-color: #dee2e6;
+        }
+        .pagination .page-item.active .page-link {
+            background-color: #181a1f;
+            border-color: #181a1f;
+            color: #ffc107;
+            font-weight: 700;
+        }
+        @media (max-width: 991.98px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                z-index: 1040;
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+        }
     </style>
     @stack('styles')
 </head>
 <body>
 <div class="d-flex">
-    <aside class="sidebar d-flex flex-column flex-shrink-0 text-white p-3 shadow">
+    <aside class="sidebar d-flex flex-column flex-shrink-0 text-white p-3 shadow" id="adminSidebar">
         <a href="{{ route('admin.dashboard') }}" class="sidebar-brand d-flex align-items-center text-decoration-none text-warning fw-bold fs-5 px-2 py-2 mb-3 border-bottom border-secondary border-opacity-50">
             <i class="bi bi-music-note-beamed me-2 fs-4"></i>
             <span>Admin Studio</span>
@@ -179,12 +254,14 @@
                     <i class="bi bi-people"></i> Data Pelanggan
                 </a>
             </li>
+            <li class="nav-item">
+                <a href="{{ route('admin.ulasan.index') }}" class="nav-link {{ request()->routeIs('admin.ulasan.*') ? 'active' : '' }}">
+                    <i class="bi bi-star-half"></i> Ulasan & Rating
+                </a>
+            </li>
         </ul>
 
         <div class="pt-3 border-top border-secondary border-opacity-50">
-            <a href="{{ route('home') }}" class="btn btn-outline-light btn-sm w-100 mb-2 btn-website-modern">
-                <i class="bi bi-globe me-1"></i> Lihat Website
-            </a>
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="btn btn-outline-danger btn-sm w-100 btn-logout-modern">
@@ -195,9 +272,16 @@
     </aside>
 
     <div class="flex-grow-1 d-flex flex-column admin-main-wrapper">
-        <header class="bg-white bg-opacity-75 shadow-sm px-4 py-3 d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 fw-semibold">@yield('page_title', 'Dashboard Admin')</h5>
-            <span class="text-muted small"><i class="bi bi-person-badge text-warning me-1"></i> {{ auth()->user()->name }}</span>
+        <header class="bg-white bg-opacity-75 shadow-sm px-4 py-3 d-flex justify-content-between align-items-center sticky-top">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-dark btn-sm d-lg-none" type="button" onclick="document.getElementById('adminSidebar').classList.toggle('show')">
+                    <i class="bi bi-list fs-5 text-warning"></i>
+                </button>
+                <h5 class="mb-0 fw-bold text-dark">@yield('page_title', 'Dashboard Admin')</h5>
+            </div>
+            <span class="badge bg-dark text-warning px-3 py-2 rounded-pill border border-warning border-opacity-25">
+                <i class="bi bi-person-badge me-1"></i> {{ auth()->user()->name }}
+            </span>
         </header>
 
         <main class="p-4 flex-grow-1">

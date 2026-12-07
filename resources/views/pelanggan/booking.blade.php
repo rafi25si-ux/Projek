@@ -299,22 +299,32 @@
                         </div>
 
                         <div class="col-12 mt-3">
-                            <label for="kode_promo" class="luxury-label">
-                                <i class="bi bi-ticket-perforated-fill text-warning me-1"></i>Kode Voucher / Promo (Opsional)
-                            </label>
-                            <div class="input-group">
-                                <input type="text"
-                                       name="kode_promo"
-                                       id="kode_promo"
-                                       class="form-control luxury-input text-uppercase"
-                                       style="border-radius: 0.75rem 0 0 0.75rem;"
-                                       placeholder="Masukkan kode promo (Contoh: SOBATPOSITIF)"
-                                       value="{{ old('kode_promo') }}">
-                                <button type="button" id="btnCekPromo" class="btn btn-promo-gold">
-                                    Gunakan Promo
-                                </button>
+                            <button type="button"
+                                    class="btn btn-link p-0 text-decoration-none small text-warning fw-semibold"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#voucherCollapse"
+                                    aria-expanded="{{ old('kode_promo') ? 'true' : 'false' }}"
+                                    aria-controls="voucherCollapse">
+                                <i class="bi bi-ticket-perforated-fill me-1"></i>Punya kode voucher / promo?
+                            </button>
+                            <div class="collapse {{ old('kode_promo') ? 'show' : '' }} mt-2" id="voucherCollapse">
+                                <label for="kode_promo" class="luxury-label">
+                                    Kode Voucher / Promo (Opsional)
+                                </label>
+                                <div class="input-group">
+                                    <input type="text"
+                                           name="kode_promo"
+                                           id="kode_promo"
+                                           class="form-control luxury-input text-uppercase"
+                                           style="border-radius: 0.75rem 0 0 0.75rem;"
+                                           placeholder="Masukkan kode voucher"
+                                           value="{{ old('kode_promo') }}">
+                                    <button type="button" id="btnCekPromo" class="btn btn-promo-gold">
+                                        Gunakan Promo
+                                    </button>
+                                </div>
+                                <div id="promoFeedback" class="small mt-2"></div>
                             </div>
-                            <div id="promoFeedback" class="small mt-2"></div>
                         </div>
 
                         <div class="col-12 mt-3">
@@ -393,7 +403,7 @@
                         <span class="text-white-50">Subtotal</span>
                         <span class="fw-semibold text-white" id="labelSubtotal">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
                     </div>
-                    <div class="summary-line">
+                    <div class="summary-line d-none" id="summaryDiskonRow">
                         <span class="text-white-50">Diskon Promo</span>
                         <span class="fw-bold text-success" id="labelDiskon">- Rp 0</span>
                     </div>
@@ -559,6 +569,7 @@
         document.getElementById('labelDurasi').innerText = `${durasi} Jam`;
         document.getElementById('labelSubtotal').innerText = formatRupiah(subtotal);
         document.getElementById('labelDiskon').innerText = '- ' + formatRupiah(diskonFinal);
+        document.getElementById('summaryDiskonRow').classList.toggle('d-none', diskonFinal <= 0);
         document.getElementById('labelTotal').innerText = formatRupiah(total);
 
         renderGridSlots();

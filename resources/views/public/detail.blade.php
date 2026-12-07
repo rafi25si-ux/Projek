@@ -7,19 +7,38 @@
     .detail-gallery-card {
         border-radius: 18px;
         overflow: hidden;
+        border: 1px solid rgba(255, 193, 7, 0.25);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
     }
     .detail-gallery-img {
         height: 410px;
         object-fit: cover;
-        filter: saturate(0.85) contrast(0.96);
-        transition: transform 0.5s ease, filter 0.35s ease;
+        transition: transform 0.5s ease;
     }
     .detail-gallery-card:hover .detail-gallery-img {
         transform: scale(1.03);
-        filter: saturate(0.95) contrast(1);
     }
     .detail-card-modern {
         border-radius: 18px;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+    }
+    .detail-booking-panel {
+        border-radius: 18px;
+        background: linear-gradient(165deg, #1b1e26 0%, #12141a 60%, #0d0f13 100%);
+        border: 1px solid rgba(255, 193, 7, 0.28);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        color: #f8f9fa;
+    }
+    .detail-date-input {
+        background-color: rgba(255, 255, 255, 0.06) !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        color: #ffffff !important;
+    }
+    .detail-date-input::-webkit-calendar-picker-indicator {
+        filter: invert(1) sepia(1) saturate(5) hue-rotate(10deg);
+        cursor: pointer;
     }
     .btn-booking-modern {
         border-radius: 12px;
@@ -72,7 +91,7 @@
                     <div class="carousel-inner">
                         @foreach($studio->fotos as $index => $foto)
                             <div class="carousel-item {{ $index === 0 ? 'active' : '' }}">
-                                <img src="{{ asset('storage/' . $foto->path_foto) }}" class="d-block w-100 detail-gallery-img" alt="{{ $namaStudio }}">
+                                <img src="{{ asset('storage/' . ($foto->path ?? $foto->path_foto)) }}" class="d-block w-100 detail-gallery-img" alt="{{ $namaStudio }}">
                             </div>
                         @endforeach
                     </div>
@@ -144,15 +163,41 @@
         <!-- Ulasan Pelanggan -->
         <div class="card detail-card-modern border-0 shadow-sm">
             <div class="card-body p-4">
-                <h5 class="fw-bold mb-3">Ulasan Pelanggan ({{ $studio->ulasans->count() }})</h5>
-                @forelse($studio->ulasans as $ulasan)
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h5 class="fw-bold mb-0">Ulasan Pelanggan ({{ $studio->ulasans->count() }})</h5>
+                    @if($avgRating)
+                        <span class="badge bg-dark text-warning rounded-pill px-3 py-2">
+                            <i class="bi bi-star-fill me-1"></i> {{ number_format($avgRating, 1) }} / 5.0
+                        </span>
+                    @endif
+                </div>
+
+                @if(!empty($reservasiSiapUlas))
+                    <div class="p-4 rounded-4 mb-4" style="background: rgba(255, 193, 7, 0.08); border: 1px solid rgba(255, 193, 7, 0.35);">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                            <h6 class="fw-bold mb-0 text-dark">
+                                <i class="bi bi-pencil-square text-warning me-1"></i> Tambah Ulasan & Rating Anda
+                            </h6>
+                            <span class="small text-muted">Booking {{ $reservasiSiapUlas->kode_booking ?? $reservasiSiapUlas->kode }} &bull; {{ \Carbon\Carbon::parse($reservasiSiapUlas->tanggal)->format('d M Y') }}</span>
+                        </div>
+                        @include('partials.star-rating-form', ['reservasi' => $reservasiSiapUlas, 'dark' => false])
+                    </div>
+                @elseif(auth()->check() && auth()->user()->role === 'pelanggan')
+                    <div class="p-3 rounded-3 mb-4 small text-muted bg-light border">
+                        <i class="bi bi-info-circle text-warning me-1"></i>
+                        Anda dapat menambahkan ulasan & rating untuk studio ini setelah melakukan booking dan pembayaran Anda dikonfirmasi Admin (atau langsung melalui menu <strong>Reservasi Saya</strong>).
+                    </div>
+                @endif
+
+                @forelse($studio->ulasans->sortByDesc('created_at') as $ulasan)
                     <div class="border-bottom pb-3 mb-3">
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between align-items-center">
                             <strong>{{ $ulasan->user->name ?? 'Pelanggan' }}</strong>
-                            <span class="text-warning">
+                            <span class="text-warning small">
                                 @for($i = 1; $i <= 5; $i++)
                                     <i class="bi {{ $i <= $ulasan->rating ? 'bi-star-fill' : 'bi-star' }}"></i>
                                 @endfor
+                                <span class="text-dark fw-semibold ms-1">{{ $ulasan->rating }}/5</span>
                             </span>
                         </div>
                         <small class="text-muted">{{ $ulasan->created_at?->format('d M Y') }}</small>
@@ -167,34 +212,34 @@
 
     <!-- Kolom Kanan: Cek Jadwal & Tombol Booking -->
     <div class="col-lg-4">
-        <div class="card detail-card-modern border-0 shadow-sm sticky-top" style="top: 20px;">
+        <div class="card detail-booking-panel sticky-top" style="top: 20px;">
             <div class="card-body p-4">
                 <div class="mb-3">
-                    <span class="text-muted small">Harga Sewa</span>
-                    <h3 class="fw-bold text-dark mb-0">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }} <small class="fs-6 text-muted fw-normal">/ jam</small></h3>
+                    <span class="text-white-50 small">Harga Sewa</span>
+                    <h3 class="fw-bold text-warning mb-0">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }} <small class="fs-6 text-white-50 fw-normal">/ jam</small></h3>
                 </div>
 
-                <hr>
+                <hr style="border-color: rgba(255,255,255,0.12);">
 
                 <form action="{{ route('studio.detail', $studio) }}" method="GET" class="mb-3">
-                    <label class="form-label fw-semibold small">Cek Jadwal Terisi pada Tanggal:</label>
+                    <label class="form-label fw-semibold small text-white-50">Cek Jadwal Terisi pada Tanggal:</label>
                     <div class="input-group">
-                        <input type="date" name="tanggal" class="form-control" value="{{ $tanggal }}" min="{{ now()->toDateString() }}">
-                        <button type="submit" class="btn btn-outline-dark">Cek</button>
+                        <input type="date" name="tanggal" class="form-control detail-date-input" value="{{ $tanggal }}" min="{{ now()->toDateString() }}">
+                        <button type="submit" class="btn btn-outline-warning fw-semibold">Cek</button>
                     </div>
                 </form>
 
                 <div class="mb-4">
-                    <h6 class="fw-semibold small text-uppercase text-muted">Jadwal Terisi ({{ \Carbon\Carbon::parse($tanggal)->format('d M Y') }})</h6>
+                    <h6 class="fw-semibold small text-uppercase text-white-50 mb-2">Jadwal Terisi ({{ \Carbon\Carbon::parse($tanggal)->format('d M Y') }})</h6>
                     @if($jadwalTerisi->isEmpty())
-                        <div class="alert alert-success py-2 small mb-0 rounded-3">
+                        <div class="p-2 px-3 small rounded-3" style="background: rgba(25, 135, 84, 0.18); border: 1px solid rgba(25, 135, 84, 0.4); color: #86efac;">
                             <i class="bi bi-check-circle me-1"></i> Semua jam masih kosong pada tanggal ini!
                         </div>
                     @else
-                        <ul class="list-group list-group-flush small">
+                        <ul class="list-group list-group-flush small rounded-3 overflow-hidden">
                             @foreach($jadwalTerisi as $item)
-                                <li class="list-group-item px-0 d-flex justify-content-between">
-                                    <span><i class="bi bi-clock text-danger me-1"></i> {{ substr($item->jam_mulai, 0, 5) }} - {{ substr($item->jam_selesai, 0, 5) }}</span>
+                                <li class="list-group-item bg-transparent text-white border-secondary border-opacity-25 px-0 d-flex justify-content-between">
+                                    <span><i class="bi bi-clock text-warning me-1"></i> {{ substr($item->jam_mulai, 0, 5) }} - {{ substr($item->jam_selesai, 0, 5) }}</span>
                                     <span class="badge bg-danger">Terisi</span>
                                 </li>
                             @endforeach
@@ -204,15 +249,15 @@
 
                 @auth
                     @if(auth()->user()->role === 'pelanggan')
-                        <a href="{{ route('booking.create', ['studio' => $studio->id, 'tanggal' => $tanggal]) }}" class="btn btn-warning w-100 fw-bold py-2 text-dark btn-booking-modern">
+                        <a href="{{ route('booking.create', ['studio' => $studio->id, 'tanggal' => $tanggal]) }}" class="btn btn-detail-gold w-100 py-2">
                             <i class="bi bi-calendar-check me-1"></i> Booking Studio Sekarang
                         </a>
                     @else
                         <div class="alert alert-secondary small mb-0 text-center">Login sebagai pelanggan untuk melakukan booking.</div>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-dark w-100 fw-semibold py-2 rounded-3">
-                        Login untuk Booking
+                    <a href="{{ route('login') }}" class="btn btn-detail-gold w-100 py-2">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Login untuk Booking
                     </a>
                 @endauth
             </div>

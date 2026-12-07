@@ -2,23 +2,35 @@
 
 namespace App\Models;
 
+use App\Notifications\SesiSelesaiUlasanNotification;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 
 class Reservasi extends Model
 {
-    protected $guarded = ['id'];
+    use HasFactory;
 
-    public static function batalkanKedaluwarsa(): void
-    {
-        self::where('status', 'Menunggu pembayaran')
-            ->where('created_at', '<=', now()->subMinutes(5))
-            ->update(['status' => 'Dibatalkan']);
-    }
+    protected $table = 'reservasis';
 
-    public function getBatasBayarAttribute()
-    {
-        return $this->created_at->copy()->addMinutes(5);
-    }
+    protected $fillable = [
+        'kode',
+        'kode_booking',
+        'user_id',
+        'studio_id',
+        'promo_id',
+        'tanggal',
+        'jam_mulai',
+        'jam_selesai',
+        'durasi_jam',
+        'subtotal',
+        'diskon',
+        'total_harga',
+        'total_bayar',
+        'catatan',
+        'status',
+    ];
 
     public function user()
     {
@@ -43,5 +55,49 @@ class Reservasi extends Model
     public function ulasan()
     {
         return $this->hasOne(Ulasan::class);
+    }
+
+    public static function batalkanKedaluwarsa(): void
+    {
+        self::where('status', 'Menunggu pembayaran')
+            ->where('created_at', '<=', Carbon::now()->subMinutes(5))
+            ->update(['status' => 'Dibatalkan']);
+    }
+
+    public function selesaikanDanNotifikasi(): void
+    {
+        if ($this->status === 'Selesai') {
+            return;
+        }
+
+        $this->update(['status' => 'Selesai']);
+
+        if ($this->user) {
+            try {
+                $this->user->notify(new SesiSelesaiUlasanNotification($this));
+            } catch (\Throwable $e) {
+                Log::warning('Gagal kirim email notifikasi ulasan: ' . $e->getMessage());
+            }
+        }
+    }
+
+    public static function selesaikanOtomatisYangHabis(): void
+    {
+        $sekarang = Carbon::now();
+
+        $kadaluarsa = self::with(['user', 'studio'])
+            ->where('status', 'Dikonfirmasi')
+            ->where(function ($query) use ($sekarang) {
+                $query->whereDate('tanggal', '<', $sekarang->toDateString())
+                      ->orWhere(function ($q) use ($sekarang) {
+                          $q->whereDate('tanggal', '=', $sekarang->toDateString())
+                            ->whereTime('jam_selesai', '<=', $sekarang->toTimeString());
+                      });
+            })
+            ->get();
+
+        foreach ($kadaluarsa as $reservasi) {
+            $reservasi->selesaikanDanNotifikasi();
+        }
     }
 }

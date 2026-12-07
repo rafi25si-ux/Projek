@@ -108,10 +108,10 @@
                                 </div>
                             </div>
                             <div class="feature-item d-flex align-items-center gap-3">
-                                <div class="text-warning fs-4"><i class="bi bi-ticket-perforated"></i></div>
+                                <div class="text-warning fs-4"><i class="bi bi-receipt-cutoff"></i></div>
                                 <div>
-                                    <div class="fw-semibold small">Akses Promo & Diskon Khusus</div>
-                                    <div class="text-white-50" style="font-size: 0.76rem;">Gunakan kode voucher saat reservasi</div>
+                                    <div class="fw-semibold small">Riwayat & Invoice Resmi</div>
+                                    <div class="text-white-50" style="font-size: 0.76rem;">Pantau status reservasi dan cetak bukti booking</div>
                                 </div>
                             </div>
                             <div class="feature-item d-flex align-items-center gap-3">

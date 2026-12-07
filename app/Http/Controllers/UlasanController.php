@@ -9,12 +9,32 @@ use Illuminate\Support\Facades\Auth;
 
 class UlasanController extends Controller
 {
+    public function index()
+    {
+        // Otomatis selesaikan sesi yang waktunya sudah habis & kirim notifikasi ulasan
+        Reservasi::selesaikanOtomatisYangHabis();
+
+        $reservasiBelumDiulas = Reservasi::with(['studio.fotos'])
+            ->where('user_id', Auth::id())
+            ->where('status', 'Selesai')
+            ->doesntHave('ulasan')
+            ->latest()
+            ->get();
+
+        $ulasanSaya = Ulasan::with(['studio', 'reservasi'])
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->get();
+
+        return view('pelanggan.ulasan', compact('reservasiBelumDiulas', 'ulasanSaya'));
+    }
+
     public function store(Request $request, Reservasi $reservasi)
     {
         abort_if($reservasi->user_id !== Auth::id(), 403);
 
         if ($reservasi->status !== 'Selesai') {
-            return back()->with('error', 'Ulasan hanya dapat diberikan setelah sesi reservasi selesai.');
+            return back()->with('error', 'Ulasan hanya dapat diberikan setelah waktu sesi studio Anda selesai.');
         }
 
         if ($reservasi->ulasan) {

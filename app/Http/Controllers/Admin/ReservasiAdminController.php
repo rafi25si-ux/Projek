@@ -13,8 +13,11 @@ class ReservasiAdminController extends Controller
         if (method_exists(Reservasi::class, 'batalkanKedaluwarsa')) {
             Reservasi::batalkanKedaluwarsa();
         }
+        if (method_exists(Reservasi::class, 'selesaikanOtomatisYangHabis')) {
+            Reservasi::selesaikanOtomatisYangHabis();
+        }
 
-        $query = Reservasi::with(['user', 'studio', 'promo', 'pembayaran']);
+        $query = Reservasi::with(['user', 'studio', 'promo', 'pembayaran', 'ulasan']);
 
         if ($request->filled('search')) {
             $search = trim($request->search);
@@ -46,9 +49,17 @@ class ReservasiAdminController extends Controller
             'status' => ['required', 'in:Menunggu pembayaran,Menunggu verifikasi,Dikonfirmasi,Selesai,Dibatalkan'],
         ]);
 
+        $kode = $reservasi->kode_booking ?? $reservasi->kode;
+
+        if ($validated['status'] === 'Selesai' && method_exists($reservasi, 'selesaikanDanNotifikasi')) {
+            $reservasi->selesaikanDanNotifikasi();
+
+            return back()->with('success', "Sesi reservasi {$kode} telah diselesaikan! Notifikasi & email ajakan ulasan berhasil dikirim ke pelanggan.");
+        }
+
         $reservasi->update(['status' => $validated['status']]);
 
-        return back()->with('success', 'Status reservasi ' . ($reservasi->kode_booking ?? $reservasi->kode) . ' diperbarui menjadi ' . $validated['status'] . '.');
+        return back()->with('success', 'Status reservasi ' . $kode . ' diperbarui menjadi ' . $validated['status'] . '.');
     }
 
     public function destroy(Reservasi $reservasi)

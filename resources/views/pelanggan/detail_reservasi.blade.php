@@ -153,10 +153,12 @@
                     <span class="text-white-50">Subtotal ({{ $reservasi->durasi_jam }} jam)</span>
                     <span class="text-white">Rp {{ number_format($reservasi->subtotal ?: $totalBayar, 0, ',', '.') }}</span>
                 </div>
-                <div class="detail-row">
-                    <span class="text-white-50">Diskon {{ $reservasi->promo ? '(' . $reservasi->promo->kode . ')' : '' }}</span>
-                    <span class="text-success fw-semibold">- Rp {{ number_format($reservasi->diskon ?? 0, 0, ',', '.') }}</span>
-                </div>
+                @if(($reservasi->diskon ?? 0) > 0)
+                    <div class="detail-row">
+                        <span class="text-white-50">Diskon {{ $reservasi->promo ? '(' . $reservasi->promo->kode . ')' : '' }}</span>
+                        <span class="text-success fw-semibold">- Rp {{ number_format($reservasi->diskon, 0, ',', '.') }}</span>
+                    </div>
+                @endif
                 <div class="mt-3 p-3 rounded-3 d-flex justify-content-between align-items-center"
                      style="background: rgba(255, 193, 7, 0.12); border: 1px solid rgba(255, 193, 7, 0.35);">
                     <span class="fw-bold text-white">Total Bayar</span>
@@ -165,41 +167,30 @@
             </div>
         </div>
 
-        <!-- Form Ulasan jika status Selesai -->
-        @if($reservasi->status === 'Selesai')
-            <div class="luxury-card-dark">
-                <div class="luxury-card-header">
-                    <h5 class="fw-bold mb-0 text-white"><i class="bi bi-star-fill text-warning me-2"></i>Ulasan Pengalaman Anda</h5>
+        <!-- Form Ulasan jika status Dikonfirmasi atau Selesai -->
+        @if(in_array($reservasi->status, ['Dikonfirmasi', 'Selesai']))
+            <div class="luxury-card-dark" id="formUlasan">
+                <div class="luxury-card-header d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 text-white"><i class="bi bi-star-fill text-warning me-2"></i>Ulasan & Rating Anda</h5>
+                    @if($reservasi->ulasan)
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold">
+                            <i class="bi bi-star-fill me-1"></i>{{ $reservasi->ulasan->rating }}/5
+                        </span>
+                    @endif
                 </div>
                 <div class="p-4">
                     @if($reservasi->ulasan)
-                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,193,7,0.25);">
                             <div class="text-warning mb-2">
                                 @for($i = 1; $i <= 5; $i++)
                                     <i class="bi {{ $i <= $reservasi->ulasan->rating ? 'bi-star-fill' : 'bi-star' }}"></i>
                                 @endfor
+                                <span class="small text-white-50 ms-2">{{ $reservasi->ulasan->created_at?->format('d M Y') }}</span>
                             </div>
                             <p class="mb-0 text-white">{{ $reservasi->ulasan->komentar }}</p>
                         </div>
                     @else
-                        <form action="{{ route('ulasan.store', $reservasi) }}" method="POST">
-                            @csrf
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold text-white-50 small">Rating Studio</label>
-                                <select name="rating" class="form-select bg-dark text-white border-secondary" required>
-                                    <option value="5">⭐⭐⭐⭐⭐ (5 - Sangat Puas)</option>
-                                    <option value="4">⭐⭐⭐⭐ (4 - Puas)</option>
-                                    <option value="3">⭐⭐⭐ (3 - Cukup)</option>
-                                    <option value="2">⭐⭐ (2 - Kurang)</option>
-                                    <option value="1">⭐ (1 - Buruk)</option>
-                                </select>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold text-white-50 small">Komentar</label>
-                                <textarea name="komentar" rows="3" class="form-control bg-dark text-white border-secondary" required placeholder="Bagaimana kualitas suara, peralatan, dan pelayanan studio?"></textarea>
-                            </div>
-                            <button type="submit" class="btn btn-gold-luxury">Kirim Ulasan</button>
-                        </form>
+                        @include('partials.star-rating-form', ['reservasi' => $reservasi, 'dark' => true])
                     @endif
                 </div>
             </div>

@@ -1,15 +1,19 @@
 @extends('layouts.admin')
 
 @section('title', 'Tambah Studio Baru - Admin')
+@section('page_title', 'Tambah Studio')
 
 @section('content')
 <div class="mb-4">
-    <a href="{{ route('admin.studio.index') }}" class="text-decoration-none small"><i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Studio</a>
+    <a href="{{ route('admin.studio.index') }}" class="text-decoration-none text-dark fw-semibold small"><i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Studio</a>
     <h3 class="fw-bold mt-1 mb-0">Tambah Studio Musik Baru</h3>
 </div>
 
-<div class="card border-0 shadow-sm">
-    <div class="card-body p-4">
+<div class="admin-card overflow-hidden">
+    <div class="admin-card-dark-header">
+        <h6 class="fw-bold mb-0"><i class="bi bi-speaker text-warning me-2"></i>Informasi & Spesifikasi Studio</h6>
+    </div>
+    <div class="p-4">
         <form action="{{ route('admin.studio.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="row g-3">
@@ -64,8 +68,8 @@
 
             <hr class="my-4">
             <div class="d-flex justify-content-end gap-2">
-                <a href="{{ route('admin.studio.index') }}" class="btn btn-outline-secondary">Batal</a>
-                <button type="submit" class="btn btn-dark px-4">Simpan Studio</button>
+                <a href="{{ route('admin.studio.index') }}" class="btn btn-outline-secondary rounded-3 px-4">Batal</a>
+                <button type="submit" class="btn btn-admin-gold px-4">Simpan Studio</button>
             </div>
         </form>
     </div>

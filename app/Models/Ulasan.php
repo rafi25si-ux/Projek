@@ -17,4 +17,9 @@ class Ulasan extends Model
     {
         return $this->belongsTo(Studio::class);
     }
+
+    public function reservasi()
+    {
+        return $this->belongsTo(Reservasi::class);
+    }
 }

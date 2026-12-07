@@ -1,33 +1,10 @@
 @extends('layouts.admin')
 
 @section('title', 'Kelola Reservasi - Admin')
+@section('page_title', 'Data Reservasi')
 
 @push('styles')
 <style>
-    .admin-card {
-        border-radius: 1rem;
-        border: 1px solid rgba(0, 0, 0, 0.06);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
-        background: #ffffff;
-    }
-    .table-admin thead th {
-        background-color: #16181d;
-        color: #f8f9fa;
-        font-weight: 600;
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        border: none;
-        padding: 0.9rem 1rem;
-    }
-    .table-admin tbody td {
-        padding: 0.95rem 1rem;
-        border-bottom: 1px solid #f1f3f5;
-        vertical-align: middle;
-    }
-    .table-admin tbody tr:hover {
-        background-color: rgba(255, 193, 7, 0.04);
-    }
     .status-select-pill {
         font-size: 0.82rem;
         font-weight: 600;
@@ -174,6 +151,18 @@
                                     @endforeach
                                 </select>
                             </form>
+                            @if(in_array($res->status, ['Dikonfirmasi', 'Selesai']))
+                                <div class="mt-1">
+                                    @if($res->ulasan)
+                                        <a href="{{ route('admin.ulasan.index', ['search' => $res->kode_booking ?? $res->kode]) }}"
+                                           class="badge bg-dark text-warning text-decoration-none rounded-pill px-2 py-1">
+                                            <i class="bi bi-star-fill me-1"></i>{{ $res->ulasan->rating }}/5 Diulas
+                                        </a>
+                                    @else
+                                        <span class="small text-muted">Belum diulas</span>
+                                    @endif
+                                </div>
+                            @endif
                         </td>
                         <td class="text-end pe-4">
                             <form action="{{ route('admin.reservasi.destroy', $res) }}" method="POST" class="d-inline"

@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Kelola Kode Promo - Admin')
+@section('page_title', 'Kode Promo')
 
 @section('content')
 <div class="mb-4">
@@ -11,11 +12,11 @@
 <div class="row g-4">
     <!-- Form Tambah Promo -->
     <div class="col-lg-4">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-dark text-white py-3">
-                <h6 class="fw-bold mb-0">Buat Promo Baru</h6>
+        <div class="admin-card overflow-hidden">
+            <div class="admin-card-dark-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-ticket-perforated text-warning me-2"></i>Buat Promo Baru</h6>
             </div>
-            <div class="card-body">
+            <div class="p-4">
                 <form action="{{ route('admin.promo.store') }}" method="POST">
                     @csrf
                     <div class="mb-3">
@@ -45,7 +46,7 @@
                             <input type="date" name="berlaku_sampai" class="form-control" value="{{ now()->addDays(30)->toDateString() }}" required>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-warning text-dark fw-bold w-100">Simpan Promo</button>
+                    <button type="submit" class="btn btn-admin-gold w-100 py-2">Simpan Promo</button>
                 </form>
             </div>
         </div>
@@ -53,52 +54,50 @@
 
     <!-- Tabel Daftar Promo -->
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
+        <div class="admin-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-admin mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Kode</th>
+                            <th>Potongan</th>
+                            <th>Masa Berlaku</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($promos as $promo)
+                            @php
+                                $aktif = now()->between(\Carbon\Carbon::parse($promo->berlaku_mulai)->startOfDay(), \Carbon\Carbon::parse($promo->berlaku_sampai)->endOfDay());
+                            @endphp
                             <tr>
-                                <th class="ps-4">Kode</th>
-                                <th>Potongan</th>
-                                <th>Masa Berlaku</th>
-                                <th>Status</th>
-                                <th class="text-end pe-4">Aksi</th>
+                                <td class="ps-4 fw-bold text-dark">{{ $promo->kode }}</td>
+                                <td class="fw-semibold">
+                                    {{ $promo->tipe_potongan === 'persen' ? $promo->potongan . '%' : 'Rp ' . number_format($promo->potongan, 0, ',', '.') }}
+                                </td>
+                                <td class="small text-muted">
+                                    {{ \Carbon\Carbon::parse($promo->berlaku_mulai)->format('d M Y') }} &ndash;
+                                    {{ \Carbon\Carbon::parse($promo->berlaku_sampai)->format('d M Y') }}
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill px-3 py-2 {{ $aktif ? 'bg-success' : 'bg-secondary' }}">{{ $aktif ? 'Aktif' : 'Nonaktif / Expired' }}</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <form action="{{ route('admin.promo.destroy', $promo) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus kode promo ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Hapus</button>
+                                    </form>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($promos as $promo)
-                                @php
-                                    $aktif = now()->between(\Carbon\Carbon::parse($promo->berlaku_mulai)->startOfDay(), \Carbon\Carbon::parse($promo->berlaku_sampai)->endOfDay());
-                                @endphp
-                                <tr>
-                                    <td class="ps-4 fw-bold text-primary">{{ $promo->kode }}</td>
-                                    <td>
-                                        {{ $promo->tipe_potongan === 'persen' ? $promo->potongan . '%' : 'Rp ' . number_format($promo->potongan, 0, ',', '.') }}
-                                    </td>
-                                    <td class="small">
-                                        {{ \Carbon\Carbon::parse($promo->berlaku_mulai)->format('d M Y') }} &ndash;
-                                        {{ \Carbon\Carbon::parse($promo->berlaku_sampai)->format('d M Y') }}
-                                    </td>
-                                    <td>
-                                        <span class="badge {{ $aktif ? 'bg-success' : 'bg-secondary' }}">{{ $aktif ? 'Aktif' : 'Nonaktif / Expired' }}</span>
-                                    </td>
-                                    <td class="text-end pe-4">
-                                        <form action="{{ route('admin.promo.destroy', $promo) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus kode promo ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="text-center py-4 text-muted">Belum ada kode promo.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">Belum ada kode promo.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
         <div class="mt-3 d-flex justify-content-center">{{ $promos->links() }}</div>

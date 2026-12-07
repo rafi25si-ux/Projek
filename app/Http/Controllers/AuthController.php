@@ -30,7 +30,7 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             if (Auth::user()->role === 'admin') {
-                return redirect()->intended(route('admin.dashboard'));
+                return redirect()->route('admin.dashboard');
             }
 
             return redirect()->intended(route('home'));
@@ -111,9 +111,15 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $isAdmin = Auth::user()?->role === 'admin';
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($isAdmin) {
+            return redirect()->route('login')->with('success', 'Anda telah berhasil keluar dari panel admin.');
+        }
 
         return redirect()->route('home')->with('success', 'Anda telah berhasil keluar.');
     }

@@ -1,15 +1,19 @@
 @extends('layouts.admin')
 
 @section('title', 'Edit Studio ' . $studio->nama . ' - Admin')
+@section('page_title', 'Edit Studio')
 
 @section('content')
 <div class="mb-4">
-    <a href="{{ route('admin.studio.index') }}" class="text-decoration-none small"><i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Studio</a>
+    <a href="{{ route('admin.studio.index') }}" class="text-decoration-none text-dark fw-semibold small"><i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Studio</a>
     <h3 class="fw-bold mt-1 mb-0">Edit Studio: {{ $studio->nama }}</h3>
 </div>
 
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-body p-4">
+<div class="admin-card overflow-hidden mb-4">
+    <div class="admin-card-dark-header">
+        <h6 class="fw-bold mb-0"><i class="bi bi-pencil-square text-warning me-2"></i>Perbarui Data Studio</h6>
+    </div>
+    <div class="p-4">
         <form action="{{ route('admin.studio.update', $studio) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
@@ -62,8 +66,8 @@
 
             <hr class="my-4">
             <div class="d-flex justify-content-end gap-2">
-                <a href="{{ route('admin.studio.index') }}" class="btn btn-outline-secondary">Batal</a>
-                <button type="submit" class="btn btn-primary px-4">Simpan Perubahan</button>
+                <a href="{{ route('admin.studio.index') }}" class="btn btn-outline-secondary rounded-3 px-4">Batal</a>
+                <button type="submit" class="btn btn-admin-gold px-4">Simpan Perubahan</button>
             </div>
         </form>
     </div>
@@ -71,11 +75,11 @@
 
 <!-- Galeri Foto Saat Ini -->
 @if($studio->fotos->isNotEmpty())
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-white py-3">
-        <h6 class="fw-bold mb-0">Galeri Foto Studio Saat Ini</h6>
+<div class="admin-card overflow-hidden">
+    <div class="admin-card-dark-header">
+        <h6 class="fw-bold mb-0"><i class="bi bi-images text-warning me-2"></i>Galeri Foto Studio Saat Ini</h6>
     </div>
-    <div class="card-body">
+    <div class="p-4">
         <div class="row g-3">
             @foreach($studio->fotos as $foto)
                 <div class="col-md-3">

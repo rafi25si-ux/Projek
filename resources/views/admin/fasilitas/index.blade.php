@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Kelola Fasilitas - Admin')
+@section('page_title', 'Kelola Fasilitas')
 
 @section('content')
 <div class="mb-4">
@@ -11,11 +12,11 @@
 <div class="row g-4">
     <!-- Form Tambah -->
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-dark text-white py-3">
-                <h6 class="fw-bold mb-0">Tambah Fasilitas Baru</h6>
+        <div class="admin-card overflow-hidden">
+            <div class="admin-card-dark-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-tools text-warning me-2"></i>Tambah Fasilitas Baru</h6>
             </div>
-            <div class="card-body">
+            <div class="p-4">
                 <form action="{{ route('admin.fasilitas.store') }}" method="POST">
                     @csrf
                     <div class="mb-3">
@@ -23,7 +24,7 @@
                         <input type="text" name="nama" class="form-control @error('nama') is-invalid @enderror" required placeholder="Contoh: AC Ruangan, Drum Tama, dll">
                         @error('nama')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
-                    <button type="submit" class="btn btn-warning text-dark fw-bold w-100">Simpan Fasilitas</button>
+                    <button type="submit" class="btn btn-admin-gold w-100 py-2">Simpan Fasilitas</button>
                 </form>
             </div>
         </div>
@@ -31,10 +32,10 @@
 
     <!-- Tabel Daftar Fasilitas -->
     <div class="col-md-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-0">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+        <div class="admin-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-admin mb-0">
+                    <thead>
                         <tr>
                             <th class="ps-4">Nama Fasilitas</th>
                             <th>Dipakai di Studio</th>
@@ -49,21 +50,21 @@
                                         @csrf
                                         @method('PUT')
                                         <input type="text" name="nama" class="form-control form-control-sm" value="{{ $item->nama }}" required>
-                                        <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-dark rounded-3">Update</button>
                                     </form>
                                 </td>
-                                <td><span class="badge bg-secondary">{{ $item->studios_count }} Studio</span></td>
+                                <td><span class="badge bg-dark text-warning rounded-pill px-3 py-2">{{ $item->studios_count }} Studio</span></td>
                                 <td class="text-end pe-4">
                                     <form action="{{ route('admin.fasilitas.destroy', $item) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus fasilitas ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Hapus</button>
                                     </form>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="text-center py-4 text-muted">Belum ada data fasilitas.</td>
+                                <td colspan="3" class="text-center py-5 text-muted">Belum ada data fasilitas.</td>
                             </tr>
                         @endforelse
                     </tbody>

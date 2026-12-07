@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\PembayaranAdminController;
 use App\Http\Controllers\Admin\PromoController;
 use App\Http\Controllers\Admin\ReservasiAdminController;
 use App\Http\Controllers\Admin\StudioController;
+use App\Http\Controllers\Admin\UlasanAdminController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FavoritController;
@@ -17,13 +18,31 @@ use Illuminate\Support\Facades\Route;
 // Halaman Awal Saat Pertama Kali Dibuka (127.0.0.1:8000)
 Route::get('/', function () {
     if (auth()->check()) {
-        return redirect()->route('home');
+        return auth()->user()->role === 'admin'
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('home');
     }
     return redirect()->route('register');
 });
 
-// Halaman Publik
-Route::get('/beranda', [HomeController::class, 'index'])->name('home');
+// Penangkap Redirect Default Laravel (/dashboard)
+Route::get('/dashboard', function () {
+    if (auth()->check()) {
+        return auth()->user()->role === 'admin'
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('home');
+    }
+    return redirect()->route('login');
+})->name('dashboard');
+
+// Halaman Publik (Otomatis arahkan admin ke Panel Admin jika mencoba mengakses)
+Route::get('/beranda', function () {
+    if (auth()->check() && auth()->user()->role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    }
+    return app(HomeController::class)->index();
+})->name('home');
+
 Route::get('/katalog', [HomeController::class, 'katalog'])->name('katalog');
 Route::get('/studio/{studio}', [HomeController::class, 'detail'])->name('studio.detail');
 
@@ -54,11 +73,13 @@ Route::middleware(['auth', 'role:pelanggan'])->group(function () {
     Route::get('/favorit', [FavoritController::class, 'index'])->name('favorit.index');
     Route::post('/favorit/{studio}/toggle', [FavoritController::class, 'toggle'])->name('favorit.toggle');
     Route::get('/riwayat/{reservasi}/cek-status', [ReservasiController::class, 'cekStatus'])->name('riwayat.cek-status');
+    Route::get('/ulasan', [UlasanController::class, 'index'])->name('ulasan.index');
     Route::post('/ulasan/{reservasi}', [UlasanController::class, 'store'])->name('ulasan.store');
 });
 
 // Halaman Admin
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/', fn () => redirect()->route('admin.dashboard'));
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('studio', StudioController::class)->except(['show']);
@@ -77,4 +98,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::patch('/users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle_status');
+
+    Route::get('/ulasan', [UlasanAdminController::class, 'index'])->name('ulasan.index');
+    Route::delete('/ulasan/{ulasan}', [UlasanAdminController::class, 'destroy'])->name('ulasan.destroy');
 });

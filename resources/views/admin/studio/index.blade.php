@@ -1,13 +1,10 @@
 @extends('layouts.admin')
 
 @section('title', 'Kelola Studio - Admin')
+@section('page_title', 'Kelola Studio')
 
 @section('content')
 <style>
-    .admin-table-card {
-        border-radius: 16px;
-        overflow: hidden;
-    }
     .studio-thumb-wrapper {
         width: 84px;
         height: 56px;
@@ -20,18 +17,10 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        filter: saturate(0.85) contrast(0.96);
-        transition: transform 0.35s ease, filter 0.3s ease;
+        transition: transform 0.35s ease;
     }
     tr:hover .studio-thumb-img {
         transform: scale(1.08);
-        filter: saturate(0.95) contrast(1);
-    }
-    .table-studio-modern tbody tr {
-        transition: background-color 0.2s ease;
-    }
-    .table-studio-modern tbody tr:hover {
-        background-color: rgba(255, 193, 7, 0.04);
     }
     .badge-fasilitas-admin {
         background-color: #f4f4f6;
@@ -41,50 +30,32 @@
         padding: 0.35em 0.65em;
         border-radius: 8px;
     }
-    .btn-tambah-modern {
-        border-radius: 10px;
-        transition: all 0.25s ease;
-    }
-    .btn-tambah-modern:hover {
-        background-color: #ffc107;
-        border-color: #ffc107;
-        color: #181a1f;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(255, 193, 7, 0.3);
-    }
-    .btn-aksi-modern {
-        border-radius: 8px;
-        transition: all 0.2s ease;
-    }
-    .btn-aksi-modern:hover {
-        transform: translateY(-1px);
-    }
 </style>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <div>
         <h3 class="fw-bold mb-1">Data Studio Musik</h3>
         <p class="text-muted mb-0">Kelola daftar ruangan studio, tarif sewa, fasilitas, dan galeri foto.</p>
     </div>
-    <a href="{{ route('admin.studio.create') }}" class="btn btn-dark fw-semibold px-3 py-2 btn-tambah-modern">
+    <a href="{{ route('admin.studio.create') }}" class="btn btn-admin-gold px-3 py-2">
         <i class="bi bi-plus-lg me-1"></i> Tambah Studio
     </a>
 </div>
 
-<div class="card admin-table-card border-0 shadow-sm">
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-studio-modern align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th class="ps-4">Foto</th>
-                        <th>Nama Studio</th>
-                        <th>Kapasitas</th>
-                        <th>Harga / Jam</th>
-                        <th>Fasilitas</th>
-                        <th class="text-end pe-4 text-nowrap">Aksi</th>
-                    </tr>
-                </thead>
+<div class="admin-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-admin mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Foto</th>
+                    <th>Nama Studio</th>
+                    <th>Kapasitas</th>
+                    <th>Harga / Jam</th>
+                    <th>Rating</th>
+                    <th>Fasilitas</th>
+                    <th class="text-end pe-4 text-nowrap">Aksi</th>
+                </tr>
+            </thead>
                 <tbody>
                     @forelse($studios as $studio)
                         @php
@@ -115,6 +86,16 @@
                             </td>
                             <td class="text-nowrap">{{ $studio->kapasitas }} Orang</td>
                             <td class="fw-semibold text-nowrap">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</td>
+                            <td class="text-nowrap">
+                                @if(($studio->ulasans_count ?? 0) > 0)
+                                    <span class="badge bg-dark text-warning rounded-pill px-2 py-1">
+                                        <i class="bi bi-star-fill me-1"></i>{{ number_format($studio->ulasans_avg_rating, 1) }}
+                                    </span>
+                                    <small class="text-muted">({{ $studio->ulasans_count }})</small>
+                                @else
+                                    <span class="text-muted small">Belum ada</span>
+                                @endif
+                            </td>
                             <td>
                                 <div class="d-flex flex-wrap gap-1">
                                     @foreach($studio->fasilitas->take(3) as $fas)
@@ -142,13 +123,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">Belum ada data studio.</td>
+                            <td colspan="7" class="text-center py-5 text-muted">Belum ada data studio.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-    </div>
 </div>
 
 <div class="mt-4 d-flex justify-content-center">

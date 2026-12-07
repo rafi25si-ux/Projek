@@ -107,12 +107,10 @@ class ReservasiController extends Controller
         $durasi = (int) $validated['durasi_jam'];
         $jamSelesai = $jamMulai->copy()->addHours($durasi);
 
-        // Pastikan jam mulai tidak berada di masa lalu jika memesan hari ini
         if ($jamMulai->lt(now())) {
             return back()->withInput()->with('error', 'Jam mulai sudah terlewat. Silakan pilih jam yang akan datang.');
         }
 
-        // Database Transaction + Row Locking (NFR-09) untuk mencegah double booking
         $reservasi = DB::transaction(function () use ($studio, $validated, $jamMulai, $jamSelesai, $durasi) {
             $bentrok = Reservasi::where('studio_id', $studio->id)
                 ->whereDate('tanggal', $validated['tanggal'])
@@ -182,6 +180,9 @@ class ReservasiController extends Controller
         if (method_exists(Reservasi::class, 'batalkanKedaluwarsa')) {
             Reservasi::batalkanKedaluwarsa();
         }
+        if (method_exists(Reservasi::class, 'selesaikanOtomatisYangHabis')) {
+            Reservasi::selesaikanOtomatisYangHabis();
+        }
 
         $reservasis = Reservasi::with(['studio.fotos', 'pembayaran', 'ulasan'])
             ->where('user_id', Auth::id())
@@ -197,8 +198,11 @@ class ReservasiController extends Controller
 
         if (method_exists(Reservasi::class, 'batalkanKedaluwarsa')) {
             Reservasi::batalkanKedaluwarsa();
-            $reservasi->refresh();
         }
+        if (method_exists(Reservasi::class, 'selesaikanOtomatisYangHabis')) {
+            Reservasi::selesaikanOtomatisYangHabis();
+        }
+        $reservasi->refresh();
 
         $reservasi->load(['studio.fotos', 'promo', 'pembayaran', 'ulasan']);
 
@@ -208,6 +212,11 @@ class ReservasiController extends Controller
     public function cekStatus(Reservasi $reservasi)
     {
         abort_if($reservasi->user_id !== Auth::id(), 403);
+
+        if (method_exists(Reservasi::class, 'selesaikanOtomatisYangHabis')) {
+            Reservasi::selesaikanOtomatisYangHabis();
+            $reservasi->refresh();
+        }
 
         return response()->json([
             'status' => $reservasi->status,

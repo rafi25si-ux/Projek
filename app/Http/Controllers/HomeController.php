@@ -2,29 +2,32 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Promo;
 use App\Models\Reservasi;
 use App\Models\Studio;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
 {
     public function index()
     {
+        if (auth()->check() && auth()->user()->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
         $studios = Studio::with(['fotos', 'fasilitas', 'ulasans'])
             ->latest()
             ->take(6)
             ->get();
 
-        $promos = Promo::whereDate('berlaku_mulai', '<=', now())
-            ->whereDate('berlaku_sampai', '>=', now())
-            ->get();
-
-        return view('public.home', compact('studios', 'promos'));
+        return view('public.home', compact('studios'));
     }
 
     public function katalog(Request $request)
     {
+        if (auth()->check() && auth()->user()->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
         $daftarStudio = Studio::orderBy('nama')->get();
         $query = Studio::with(['fotos', 'fasilitas', 'ulasans']);
 
@@ -63,6 +66,10 @@ class HomeController extends Controller
     }
     public function detail(Request $request, Studio $studio)
     {
+        if (auth()->check() && auth()->user()->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
         $studio->load(['fotos', 'fasilitas', 'ulasans.user']);
 
         $tanggal = $request->input('tanggal', now()->toDateString());
@@ -73,6 +80,16 @@ class HomeController extends Controller
             ->orderBy('jam_mulai')
             ->get();
 
-        return view('public.detail', compact('studio', 'jadwalTerisi', 'tanggal'));
+        $reservasiSiapUlas = null;
+        if (Auth::check() && Auth::user()->role === 'pelanggan') {
+            $reservasiSiapUlas = Reservasi::where('user_id', Auth::id())
+                ->where('studio_id', $studio->id)
+                ->whereIn('status', ['Dikonfirmasi', 'Selesai'])
+                ->doesntHave('ulasan')
+                ->latest()
+                ->first();
+        }
+
+        return view('public.detail', compact('studio', 'jadwalTerisi', 'tanggal', 'reservasiSiapUlas'));
     }
 }

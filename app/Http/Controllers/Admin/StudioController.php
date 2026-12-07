@@ -13,7 +13,11 @@ class StudioController extends Controller
 {
     public function index()
     {
-        $studios = Studio::with(['fotos', 'fasilitas'])->latest()->paginate(10);
+        $studios = Studio::with(['fotos', 'fasilitas'])
+            ->withAvg('ulasans', 'rating')
+            ->withCount('ulasans')
+            ->latest()
+            ->paginate(10);
         return view('admin.studio.index', compact('studios'));
     }
 

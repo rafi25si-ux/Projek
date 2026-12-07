@@ -4,27 +4,9 @@
 
 @section('content')
 <style>
-    .favorit-card-modern {
-        border-radius: 16px;
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .favorit-card-modern:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.1) !important;
-    }
-    .favorit-card-modern .studio-img {
-        height: 215px;
-        object-fit: cover;
-        filter: saturate(0.85) contrast(0.96);
-        transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.35s ease;
-    }
-    .favorit-card-modern:hover .studio-img {
-        transform: scale(1.05);
-        filter: saturate(0.95) contrast(1);
-    }
     .btn-heart-modern {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -34,41 +16,24 @@
         transform: scale(1.12);
         background-color: #fff5f5;
     }
-    .badge-fasilitas {
-        background-color: #f4f4f6;
-        color: #3f3f46;
-        font-weight: 500;
-        font-size: 0.75rem;
-        padding: 0.35em 0.65em;
-        border-radius: 8px;
-    }
-    .btn-booking-sm {
-        border-radius: 9px;
-        transition: all 0.2s ease;
-    }
-    .btn-booking-sm:hover {
-        transform: translateY(-1px);
-        background-color: #ffca2c;
-        box-shadow: 0 4px 12px rgba(255, 193, 7, 0.35);
-    }
 </style>
 
-<div class="container my-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
-            <span class="badge bg-warning text-dark fw-semibold mb-2 px-3 py-1 rounded-pill">
+            <span class="badge page-kicker mb-2 px-3 py-1 rounded-pill">
                 <i class="bi bi-heart-fill text-danger me-1"></i> Koleksi Pilihan
             </span>
-            <h3 class="fw-bold mb-1">Studio Favorit Saya</h3>
+            <h2 class="fw-bold mb-1">Studio Favorit Saya</h2>
             <p class="text-muted mb-0">Daftar ruangan studio musik pilihan yang Anda simpan.</p>
         </div>
-        <a href="{{ route('katalog') }}" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-semibold">
+        <a href="{{ route('katalog') }}" class="btn btn-dark btn-sm rounded-pill px-3 py-2 fw-semibold border border-warning border-opacity-25 text-warning">
             <i class="bi bi-grid me-1"></i> Jelajahi Katalog
         </a>
     </div>
 
     @if($favorits->isEmpty())
-        <div class="card border-0 shadow-sm text-center py-5 rounded-4">
+        <div class="card surface-card text-center py-5">
             <div class="card-body py-4">
                 <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle mb-3" style="width: 72px; height: 72px;">
                     <i class="bi bi-heart fs-1"></i>
@@ -91,7 +56,7 @@
                     @php
                         $namaStudio = $studio->nama ?? $studio->nama_studio;
                         $foto = $studio->fotos->firstWhere('is_utama', true) ?? $studio->fotos->first();
-                        $pathFoto = $foto ? ($foto->path_foto ?? $foto->path ?? $foto->foto_path ?? $foto->url) : null;
+                        $pathFoto = $foto ? ($foto->path ?? $foto->path_foto ?? $foto->foto_path ?? $foto->url) : null;
 
                         $fotoDefault = match(true) {
                             str_contains(strtolower($namaStudio), 'studio a') => 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1000&q=80',
@@ -108,14 +73,14 @@
                     @endphp
 
                     <div class="col-md-6 col-lg-4">
-                        <div class="card favorit-card-modern h-100 border-0 shadow-sm overflow-hidden bg-white">
-                            <div class="position-relative bg-dark overflow-hidden">
+                        <div class="card studio-card-luxury h-100 overflow-hidden text-white">
+                            <div class="position-relative ratio ratio-16x9 bg-dark overflow-hidden">
                                 <img src="{{ $fotoUrl }}"
-                                     class="card-img-top studio-img w-100"
+                                     class="studio-img w-100 h-100 object-fit-cover"
                                      alt="{{ $namaStudio }}">
 
                                 <!-- Tombol Hapus dari Favorit -->
-                                <form action="{{ route('favorit.toggle', $studio) }}" method="POST" class="position-absolute top-0 end-0 m-2">
+                                <form action="{{ route('favorit.toggle', $studio) }}" method="POST" class="position-absolute top-0 end-0 m-2" style="width: auto; height: auto;">
                                     @csrf
                                     <button type="submit"
                                             class="btn btn-light btn-sm rounded-circle shadow-sm text-danger btn-heart-modern"
@@ -134,48 +99,51 @@
 
                             <div class="card-body p-4 d-flex flex-column">
                                 <div class="d-flex justify-content-between align-items-start mb-1">
-                                    <h5 class="card-title fw-bold mb-0 text-dark">{{ $namaStudio }}</h5>
-                                    <span class="small fw-semibold text-dark text-nowrap ms-2">
+                                    <h5 class="card-title fw-bold mb-0 text-white">{{ $namaStudio }}</h5>
+                                    <span class="small fw-semibold text-warning text-nowrap ms-2">
                                         <i class="bi bi-star-fill text-warning"></i>
                                         {{ $jumlahUlasan > 0 ? $avgRating . ' (' . $jumlahUlasan . ')' : 'Baru' }}
                                     </span>
                                 </div>
 
-                                <p class="text-muted small mb-3">
-                                    {{ \Illuminate\Support\Str::limit($studio->deskripsi, 90) }}
+                                <p class="text-white-50 small mb-2">
+                                    <i class="bi bi-people me-1 text-warning"></i> Kapasitas {{ $studio->kapasitas }} orang
                                 </p>
+
+                                <div class="mb-3">
+                                    <span class="fw-bold text-warning fs-5">
+                                        Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}
+                                    </span>
+                                    <small class="text-white-50">/ jam</small>
+                                </div>
 
                                 <!-- Fasilitas Singkat -->
                                 @if($studio->fasilitas->isNotEmpty())
-                                    <div class="d-flex flex-wrap gap-1 mb-3">
+                                    <div class="d-flex flex-wrap gap-1 mb-4">
                                         @foreach($studio->fasilitas->take(3) as $fas)
-                                            <span class="badge-fasilitas">
+                                            <span class="badge-fasilitas-dark">
                                                 {{ $fas->nama_fasilitas ?? $fas->nama }}
                                             </span>
                                         @endforeach
                                         @if($studio->fasilitas->count() > 3)
-                                            <span class="badge-fasilitas text-muted">
-                                                +{{ $studio->fasilitas->count() - 3 }} lainnya
+                                            <span class="badge-fasilitas-dark text-warning">
+                                                +{{ $studio->fasilitas->count() - 3 }}
                                             </span>
                                         @endif
                                     </div>
+                                @else
+                                    <p class="text-white-50 small mb-4">
+                                        {{ \Illuminate\Support\Str::limit($studio->deskripsi, 85) }}
+                                    </p>
                                 @endif
 
-                                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <span class="fw-bold text-dark fs-6">
-                                            Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}
-                                        </span>
-                                        <small class="text-muted">/ jam</small>
-                                    </div>
-                                    <div class="d-flex gap-1">
-                                        <a href="{{ route('studio.detail', $studio) }}" class="btn btn-outline-dark btn-sm rounded-3">
-                                            Detail
-                                        </a>
-                                        <a href="{{ route('booking.create', $studio) }}" class="btn btn-warning text-dark fw-semibold btn-sm btn-booking-sm">
-                                            Booking
-                                        </a>
-                                    </div>
+                                <div class="mt-auto d-flex gap-2">
+                                    <a href="{{ route('studio.detail', $studio) }}" class="btn btn-outline-light btn-sm rounded-3 flex-fill py-2" style="border-color: rgba(255,255,255,0.22);">
+                                        Detail
+                                    </a>
+                                    <a href="{{ route('booking.create', $studio) }}" class="btn btn-detail-gold btn-sm flex-fill py-2">
+                                        Booking
+                                    </a>
                                 </div>
                             </div>
                         </div>

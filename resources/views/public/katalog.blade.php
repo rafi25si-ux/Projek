@@ -4,43 +4,11 @@
 
 @section('content')
 <style>
-    .studio-card-modern {
-        border-radius: 16px;
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .studio-card-modern:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.1) !important;
-    }
-    .studio-card-modern .studio-img {
-        filter: saturate(0.85) contrast(0.96);
-        transition: transform 0.45s ease, filter 0.35s ease;
-    }
-    .studio-card-modern:hover .studio-img {
-        transform: scale(1.04);
-        filter: saturate(0.95) contrast(1);
-    }
-    .studio-card-modern .btn-dark {
-        transition: all 0.25s ease;
-    }
-    .studio-card-modern .btn-dark:hover {
-        background-color: #ffc107;
-        border-color: #ffc107;
-        color: #181a1f;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(255, 193, 7, 0.3);
-    }
     .filter-box-modern {
-        border-radius: 16px;
+        border-radius: 18px;
         background: #ffffff;
-    }
-    .badge-fasilitas {
-        background-color: #f4f4f6;
-        color: #3f3f46;
-        font-weight: 500;
-        font-size: 0.75rem;
-        padding: 0.35em 0.65em;
-        border-radius: 8px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
     }
     .pill-studio {
         border-radius: 50px;
@@ -217,6 +185,7 @@
         <?php foreach($studios as $studio): ?>
             <?php
                 $fotoUtama = $studio->fotos->firstWhere('is_utama', true) ?? $studio->fotos->first();
+                $fotoPath = $fotoUtama ? ($fotoUtama->path ?? $fotoUtama->path_foto) : null;
                 $namaStudio = $studio->nama ?? $studio->nama_studio;
                 $avgRating = $studio->ulasans->avg('rating');
                 $jumlahUlasan = $studio->ulasans->count();
@@ -231,9 +200,9 @@
                 };
             ?>
             <div class="col-md-4">
-                <div class="card studio-card-modern h-100 shadow-sm border-0 overflow-hidden bg-white">
+                <div class="card studio-card-luxury h-100 overflow-hidden text-white">
                     <div class="position-relative ratio ratio-16x9 bg-dark overflow-hidden">
-                        <img src="{{ $fotoUtama ? asset('storage/' . $fotoUtama->path_foto) : $fotoDefault }}"
+                        <img src="{{ $fotoPath ? asset('storage/' . $fotoPath) : $fotoDefault }}"
                              class="studio-img w-100 h-100 object-fit-cover"
                              alt="{{ $namaStudio }}">
                         <?php if($studio->status): ?>
@@ -247,40 +216,40 @@
 
                     <div class="card-body p-4 d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-start mb-1">
-                            <h5 class="card-title fw-bold mb-0 text-dark">{{ $namaStudio }}</h5>
-                            <span class="small fw-semibold text-dark text-nowrap ms-2">
+                            <h5 class="card-title fw-bold mb-0 text-white">{{ $namaStudio }}</h5>
+                            <span class="small fw-semibold text-warning text-nowrap ms-2">
                                 <i class="bi bi-star-fill text-warning"></i>
                                 {{ $jumlahUlasan > 0 ? number_format($avgRating, 1) : 'Baru' }}
                             </span>
                         </div>
 
-                        <p class="text-muted small mb-2">
-                            <i class="bi bi-people me-1"></i> Kapasitas {{ $studio->kapasitas }} orang
+                        <p class="text-white-50 small mb-2">
+                            <i class="bi bi-people me-1 text-warning"></i> Kapasitas {{ $studio->kapasitas }} orang
                             <?php if($jumlahUlasan > 0): ?>
                                 &bull; {{ $jumlahUlasan }} ulasan
                             <?php endif; ?>
                         </p>
 
                         <div class="mb-3">
-                            <span class="fw-bold text-dark fs-5">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
-                            <span class="text-muted small">/ jam</span>
+                            <span class="fw-bold text-warning fs-5">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
+                            <span class="text-white-50 small">/ jam</span>
                         </div>
 
                         <?php if($studio->fasilitas->isNotEmpty()): ?>
                             <div class="d-flex flex-wrap gap-1 mb-4">
                                 <?php foreach($studio->fasilitas->take(3) as $fas): ?>
-                                    <span class="badge-fasilitas">{{ $fas->nama_fasilitas ?? $fas->nama }}</span>
+                                    <span class="badge-fasilitas-dark">{{ $fas->nama_fasilitas ?? $fas->nama }}</span>
                                 <?php endforeach; ?>
                                 <?php if($studio->fasilitas->count() > 3): ?>
-                                    <span class="badge-fasilitas text-muted">+{{ $studio->fasilitas->count() - 3 }}</span>
+                                    <span class="badge-fasilitas-dark text-warning">+{{ $studio->fasilitas->count() - 3 }}</span>
                                 <?php endif; ?>
                             </div>
                         <?php else: ?>
-                            <p class="card-text small text-secondary mb-4">{{ Str::limit($studio->deskripsi, 85) }}</p>
+                            <p class="card-text small text-white-50 mb-4">{{ Str::limit($studio->deskripsi, 85) }}</p>
                         <?php endif; ?>
 
                         <div class="mt-auto">
-                            <a href="{{ route('studio.detail', $studio) }}" class="btn btn-dark fw-semibold w-100 rounded-3">
+                            <a href="{{ route('studio.detail', $studio) }}" class="btn w-100 btn-detail-gold">
                                 Lihat Detail & Jadwal
                             </a>
                         </div>
