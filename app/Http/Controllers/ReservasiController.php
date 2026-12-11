@@ -171,6 +171,17 @@ class ReservasiController extends Controller
             );
         }
 
+        $namaStudio = $studio->nama ?? $studio->nama_studio ?? 'Studio Musik';
+        $kode = $reservasi->kode_booking ?? $reservasi->kode;
+        $reservasi->kirimNotifikasiPelanggan(
+            judul: 'Reservasi Berhasil Dibuat',
+            pesan: "Pesanan #{$kode} untuk {$namaStudio} berhasil dibuat. Segera unggah bukti transfer dalam 5 menit.",
+            kategori: 'booking',
+            ikon: 'bi-calendar-check-fill',
+            warna: 'info',
+            aksiLabel: 'Lanjutkan pembayaran'
+        );
+
         return redirect()->route('riwayat.detail', $reservasi)
             ->with('success', 'Reservasi berhasil dibuat! Silakan lakukan pembayaran dalam 5 menit dan unggah bukti transfer.');
     }
@@ -253,6 +264,26 @@ class ReservasiController extends Controller
 
         $reservasi->update(['status' => 'Menunggu verifikasi']);
 
+        $kode = $reservasi->kode_booking ?? $reservasi->kode;
+        $namaStudio = $reservasi->studio->nama ?? $reservasi->studio->nama_studio ?? 'Studio Musik';
+        $reservasi->kirimNotifikasiPelanggan(
+            judul: 'Bukti Pembayaran Terunggah',
+            pesan: "Bukti transfer untuk {$namaStudio} (#{$kode}) sudah diterima dan sedang menunggu verifikasi Admin.",
+            kategori: 'pembayaran_proses',
+            ikon: 'bi-hourglass-split',
+            warna: 'warning',
+            aksiLabel: 'Cek status pembayaran'
+        );
+        $reservasi->kirimNotifikasiAdmin(
+            judul: 'Pembayaran Baru Perlu Verifikasi',
+            pesan: (Auth::user()->name ?? 'Pelanggan') . " mengunggah bukti transfer untuk {$namaStudio} (#{$kode}).",
+            url: route('admin.pembayaran.index', ['status' => 'Menunggu verifikasi']),
+            kategori: 'verifikasi_pembayaran',
+            ikon: 'bi-credit-card-2-front-fill',
+            warna: 'warning',
+            aksiLabel: 'Verifikasi pembayaran sekarang'
+        );
+
         return back()->with('success', 'Bukti pembayaran berhasil diunggah. Menunggu verifikasi Admin.');
     }
 
@@ -265,6 +296,26 @@ class ReservasiController extends Controller
         }
 
         $reservasi->update(['status' => 'Dibatalkan']);
+
+        $kode = $reservasi->kode_booking ?? $reservasi->kode;
+        $namaStudio = $reservasi->studio->nama ?? $reservasi->studio->nama_studio ?? 'Studio Musik';
+        $reservasi->kirimNotifikasiPelanggan(
+            judul: 'Reservasi Dibatalkan',
+            pesan: "Reservasi #{$kode} di {$namaStudio} telah dibatalkan sesuai permintaan Anda.",
+            kategori: 'dibatalkan',
+            ikon: 'bi-x-circle-fill',
+            warna: 'danger',
+            aksiLabel: 'Lihat detail reservasi'
+        );
+        $reservasi->kirimNotifikasiAdmin(
+            judul: 'Reservasi Dibatalkan Pelanggan',
+            pesan: (Auth::user()->name ?? 'Pelanggan') . " membatalkan pesanan #{$kode} ({$namaStudio}).",
+            url: route('admin.reservasi.index'),
+            kategori: 'dibatalkan',
+            ikon: 'bi-x-circle-fill',
+            warna: 'danger',
+            aksiLabel: 'Lihat data reservasi'
+        );
 
         return back()->with('success', 'Reservasi berhasil dibatalkan.');
     }

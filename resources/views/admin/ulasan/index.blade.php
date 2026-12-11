@@ -6,11 +6,11 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <div>
-        <h3 class="fw-bold mb-1">Ulasan & Rating Studio</h3>
-        <p class="text-muted mb-0">Pantau masukan dan penilaian pelanggan terhadap setiap ruangan studio.</p>
+        <h4 class="fw-bold mb-1">Ulasan &amp; Rating Studio</h4>
+        <p class="text-muted small mb-0">Pantau masukan dan penilaian pelanggan terhadap setiap ruangan studio.</p>
     </div>
-    <span class="badge bg-dark text-warning px-3 py-2 rounded-pill border border-warning border-opacity-25">
-        <i class="bi bi-star-fill me-1"></i> Rata-Rata: {{ $rataRataRating > 0 ? number_format($rataRataRating, 1) . ' / 5.0' : 'Belum Ada' }}
+    <span class="badge bg-white text-dark border px-3 py-2">
+        <i class="bi bi-star-fill text-warning me-1"></i> Rata-Rata: {{ $rataRataRating > 0 ? number_format($rataRataRating, 1) . ' / 5.0' : 'Belum Ada' }}
     </span>
 </div>
 
@@ -45,46 +45,6 @@
     </div>
 </div>
 
-<!-- Filter Ulasan -->
-<div class="admin-card p-3 p-md-4 mb-4">
-    <form action="{{ route('admin.ulasan.index') }}" method="GET" class="row g-2 g-md-3 align-items-end">
-        <div class="col-md-4">
-            <label class="form-label fw-semibold small text-muted mb-1">Cari Pelanggan / Komentar / Kode</label>
-            <input type="text" name="search" class="form-control" placeholder="Nama pelanggan, kode, atau kata kunci..." value="{{ request('search') }}">
-        </div>
-        <div class="col-md-3">
-            <label class="form-label fw-semibold small text-muted mb-1">Filter Studio</label>
-            <select name="studio_id" class="form-select">
-                <option value="">Semua Studio</option>
-                @foreach($studios as $st)
-                    <option value="{{ $st->id }}" {{ (string) request('studio_id') === (string) $st->id ? 'selected' : '' }}>
-                        {{ $st->nama }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        <div class="col-md-3">
-            <label class="form-label fw-semibold small text-muted mb-1">Filter Rating</label>
-            <select name="rating" class="form-select">
-                <option value="">Semua Bintang</option>
-                @for($b = 5; $b >= 1; $b--)
-                    <option value="{{ $b }}" {{ (string) request('rating') === (string) $b ? 'selected' : '' }}>
-                        {{ $b }} Bintang
-                    </option>
-                @endfor
-            </select>
-        </div>
-        <div class="col-md-2 d-flex gap-2">
-            <button type="submit" class="btn btn-admin-gold w-100">Filter</button>
-            @if(request()->hasAny(['search', 'studio_id', 'rating']) && (request('search') || request('studio_id') || request('rating')))
-                <a href="{{ route('admin.ulasan.index') }}" class="btn btn-outline-secondary" title="Reset Filter">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                </a>
-            @endif
-        </div>
-    </form>
-</div>
-
 <!-- Tabel Ulasan -->
 <div class="admin-card overflow-hidden">
     <div class="table-responsive">
@@ -113,7 +73,7 @@
                                     <i class="bi {{ $i <= $ulasan->rating ? 'bi-star-fill' : 'bi-star text-muted opacity-50' }}"></i>
                                 @endfor
                             </div>
-                            <span class="badge bg-dark text-warning rounded-pill mt-1">{{ $ulasan->rating }}/5</span>
+                            <span class="badge bg-light text-dark border mt-1">{{ $ulasan->rating }}/5</span>
                         </td>
                         <td style="max-width: 340px;">
                             <div class="text-dark small">{{ $ulasan->komentar }}</div>

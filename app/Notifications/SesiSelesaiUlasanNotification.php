@@ -42,8 +42,12 @@ class SesiSelesaiUlasanNotification extends Notification
         return [
             'reservasi_id' => $this->reservasi->id,
             'kode_booking' => $kode,
+            'kategori' => 'ulasan',
+            'ikon' => 'bi-star-fill',
+            'warna' => 'warning',
             'judul' => 'Sesi Studio Selesai — Ayo Ulas Kami!',
             'pesan' => "Bagaimana pengalaman Anda di {$namaStudio} (#{$kode})? Yuk berikan rating & ulasan Anda!",
+            'aksi_label' => 'Klik untuk memberi ulasan',
             'url' => route('ulasan.index'),
         ];
     }

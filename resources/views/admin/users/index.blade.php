@@ -28,7 +28,7 @@
                         <td class="ps-4 fw-bold text-dark">{{ $user->name }}</td>
                         <td>{{ $user->email }}</td>
                         <td>{{ $user->no_hp ?? '-' }}</td>
-                        <td><span class="badge bg-dark text-warning rounded-pill px-3 py-2">{{ $user->reservasis_count }} Kali</span></td>
+                        <td><span class="badge bg-light text-dark border px-3 py-2">{{ $user->reservasis_count }} Kali</span></td>
                         <td>
                             <span class="badge rounded-pill px-3 py-2 {{ $user->status === 'aktif' ? 'bg-success' : 'bg-danger' }}">
                                 {{ ucfirst($user->status) }}

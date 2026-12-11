@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FavoritController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\ReservasiController;
 use App\Http\Controllers\UlasanController;
 use Illuminate\Support\Facades\Route;
@@ -57,6 +58,11 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/notifikasi/{id}/baca', [NotifikasiController::class, 'baca'])->name('notifikasi.baca');
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca_semua');
+});
 
 // Halaman Pelanggan
 Route::middleware(['auth', 'role:pelanggan'])->group(function () {

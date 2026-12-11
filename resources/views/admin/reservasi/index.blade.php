@@ -14,9 +14,9 @@
         transition: all 0.2s ease;
     }
     .status-waiting-pay {
-        background-color: rgba(255, 193, 7, 0.16);
+        background-color: rgba(197, 157, 95, 0.16);
         color: #856404;
-        border: 1px solid rgba(255, 193, 7, 0.45);
+        border: 1px solid rgba(197, 157, 95, 0.45);
     }
     .status-waiting-verify {
         background-color: rgba(13, 202, 240, 0.16);
@@ -44,11 +44,11 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <div>
-        <h3 class="fw-bold mb-1">Data Seluruh Reservasi</h3>
+        <h4 class="fw-bold mb-1">Data Seluruh Reservasi</h4>
         <p class="text-muted small mb-0">Cari jadwal pelanggan dan perbarui status sesi dengan satu klik.</p>
     </div>
-    <span class="badge bg-dark text-warning px-3 py-2 rounded-pill border border-warning border-opacity-25">
-        <i class="bi bi-calendar-check me-1"></i> Total: {{ $reservasis->total() }} Reservasi
+    <span class="badge bg-white text-dark border px-3 py-2">
+        <i class="bi bi-calendar-check me-1 text-secondary"></i> Total: {{ $reservasis->total() }} Reservasi
     </span>
 </div>
 
@@ -77,7 +77,7 @@
             <input type="date" name="tanggal" class="form-control" value="{{ request('tanggal') }}">
         </div>
         <div class="col-md-2 d-flex gap-2">
-            <button type="submit" class="btn btn-warning fw-bold text-dark w-100">Filter</button>
+            <button type="submit" class="btn btn-admin-primary w-100">Filter</button>
             @if(request()->hasAny(['search', 'status', 'tanggal']) && (request('search') || request('status') || request('tanggal')))
                 <a href="{{ route('admin.reservasi.index') }}" class="btn btn-outline-secondary" title="Reset Filter">
                     <i class="bi bi-arrow-counterclockwise"></i>
@@ -155,8 +155,8 @@
                                 <div class="mt-1">
                                     @if($res->ulasan)
                                         <a href="{{ route('admin.ulasan.index', ['search' => $res->kode_booking ?? $res->kode]) }}"
-                                           class="badge bg-dark text-warning text-decoration-none rounded-pill px-2 py-1">
-                                            <i class="bi bi-star-fill me-1"></i>{{ $res->ulasan->rating }}/5 Diulas
+                                           class="badge bg-light text-dark border text-decoration-none px-2 py-1">
+                                            <i class="bi bi-star-fill text-warning me-1"></i>{{ $res->ulasan->rating }}/5 Diulas
                                         </a>
                                     @else
                                         <span class="small text-muted">Belum diulas</span>

@@ -54,6 +54,18 @@ class UlasanController extends Controller
             'komentar' => $validated['komentar'],
         ]);
 
+        $reservasi->loadMissing('studio');
+        $namaStudio = $reservasi->studio->nama ?? $reservasi->studio->nama_studio ?? 'Studio Musik';
+        $reservasi->kirimNotifikasiAdmin(
+            judul: "Ulasan & Rating Baru ({$validated['rating']}/5)",
+            pesan: (Auth::user()->name ?? 'Pelanggan') . " memberikan rating {$validated['rating']}/5 untuk {$namaStudio}.",
+            url: route('admin.ulasan.index'),
+            kategori: 'ulasan_baru',
+            ikon: 'bi-star-fill',
+            warna: 'warning',
+            aksiLabel: 'Lihat ulasan pelanggan'
+        );
+
         return back()->with('success', 'Terima kasih! Ulasan Anda telah berhasil dikirim.');
     }
 }

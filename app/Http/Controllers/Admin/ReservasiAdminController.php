@@ -50,6 +50,7 @@ class ReservasiAdminController extends Controller
         ]);
 
         $kode = $reservasi->kode_booking ?? $reservasi->kode;
+        $statusLama = $reservasi->status;
 
         if ($validated['status'] === 'Selesai' && method_exists($reservasi, 'selesaikanDanNotifikasi')) {
             $reservasi->selesaikanDanNotifikasi();
@@ -58,6 +59,31 @@ class ReservasiAdminController extends Controller
         }
 
         $reservasi->update(['status' => $validated['status']]);
+
+        if ($statusLama !== $validated['status']) {
+            $reservasi->loadMissing(['user', 'studio']);
+            $namaStudio = $reservasi->studio->nama ?? $reservasi->studio->nama_studio ?? 'Studio Musik';
+
+            if ($validated['status'] === 'Dikonfirmasi') {
+                $reservasi->kirimNotifikasiPelanggan(
+                    judul: 'Pembayaran Berhasil & Dikonfirmasi',
+                    pesan: "Reservasi {$namaStudio} (#{$kode}) telah dikonfirmasi oleh Admin. Sampai jumpa di studio!",
+                    kategori: 'pembayaran_berhasil',
+                    ikon: 'bi-check-circle-fill',
+                    warna: 'success',
+                    aksiLabel: 'Lihat detail & cetak invoice'
+                );
+            } elseif ($validated['status'] === 'Dibatalkan') {
+                $reservasi->kirimNotifikasiPelanggan(
+                    judul: 'Reservasi Dibatalkan',
+                    pesan: "Status reservasi {$namaStudio} (#{$kode}) diperbarui menjadi Dibatalkan oleh Admin.",
+                    kategori: 'dibatalkan',
+                    ikon: 'bi-x-circle-fill',
+                    warna: 'danger',
+                    aksiLabel: 'Lihat detail reservasi'
+                );
+            }
+        }
 
         return back()->with('success', 'Status reservasi ' . $kode . ' diperbarui menjadi ' . $validated['status'] . '.');
     }

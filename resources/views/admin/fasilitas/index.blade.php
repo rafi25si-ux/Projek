@@ -13,8 +13,8 @@
     <!-- Form Tambah -->
     <div class="col-md-4">
         <div class="admin-card overflow-hidden">
-            <div class="admin-card-dark-header">
-                <h6 class="fw-bold mb-0"><i class="bi bi-tools text-warning me-2"></i>Tambah Fasilitas Baru</h6>
+            <div class="admin-card-header">
+                <h6 class="fw-bold mb-0">Tambah Fasilitas Baru</h6>
             </div>
             <div class="p-4">
                 <form action="{{ route('admin.fasilitas.store') }}" method="POST">
@@ -24,7 +24,7 @@
                         <input type="text" name="nama" class="form-control @error('nama') is-invalid @enderror" required placeholder="Contoh: AC Ruangan, Drum Tama, dll">
                         @error('nama')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
-                    <button type="submit" class="btn btn-admin-gold w-100 py-2">Simpan Fasilitas</button>
+                    <button type="submit" class="btn btn-admin-primary w-100 py-2">Simpan Fasilitas</button>
                 </form>
             </div>
         </div>
@@ -53,7 +53,7 @@
                                         <button type="submit" class="btn btn-sm btn-outline-dark rounded-3">Update</button>
                                     </form>
                                 </td>
-                                <td><span class="badge bg-dark text-warning rounded-pill px-3 py-2">{{ $item->studios_count }} Studio</span></td>
+                                <td><span class="badge bg-light text-dark border px-3 py-2">{{ $item->studios_count }} Studio</span></td>
                                 <td class="text-end pe-4">
                                     <form action="{{ route('admin.fasilitas.destroy', $item) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus fasilitas ini?')">
                                         @csrf

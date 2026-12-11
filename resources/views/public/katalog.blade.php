@@ -60,11 +60,8 @@
 <!-- Header Halaman -->
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
     <div>
-        <span class="badge bg-warning text-dark fw-semibold mb-2 px-3 py-1 rounded-pill">
-            <i class="bi bi-music-note-beamed me-1"></i> Studio Musik Positif
-        </span>
-        <h2 class="fw-bold mb-1">Temukan studio Anda</h2>
-        <p class="text-muted mb-0">Pilih jumlah personal atau tarif per jam untuk melihat saran studio yang sesuai.</p>
+        <h3 class="fw-bold mb-1">Katalog Studio Musik</h3>
+        <p class="text-muted mb-0">Pilih jumlah personal atau tarif per jam untuk melihat ruangan yang sesuai.</p>
     </div>
     <?php if($studios->total() > 0): ?>
         <div class="text-muted small mt-2 mt-md-0">
@@ -74,16 +71,15 @@
 </div>
 
 <!-- Box Filter Dinamis -->
-<div class="card filter-box-modern border-0 shadow-sm mb-4">
+<div class="card surface-card mb-4">
     <div class="card-body p-4">
         <form id="formFilterStudio" action="{{ route('katalog') }}" method="GET" class="row g-3 align-items-end">
             <!-- 1. Studio yang Disarankan -->
             <div class="col-md-4">
                 <label class="form-label fw-semibold small text-dark">
-                    <i class="bi {{ $adaFilterStudio ? 'bi-stars text-warning' : 'bi-music-note-list text-muted' }} me-1"></i>
                     {{ $adaFilterStudio ? 'Studio yang Disarankan (' . $studioDisarankan->count() . ')' : 'Pilih Studio' }}
                 </label>
-                <select name="cari" id="selectStudioDisarankan" class="form-select auto-submit-filter {{ $adaFilterStudio ? 'border-warning fw-semibold' : '' }}">
+                <select name="cari" id="selectStudioDisarankan" class="form-select auto-submit-filter {{ $adaFilterStudio ? 'border-primary fw-semibold' : '' }}">
                     <option value="">
                         {{ $adaFilterStudio ? 'Semua rekomendasi (' . $studioDisarankan->count() . ' studio)' : 'Semua studio' }}
                     </option>
@@ -99,7 +95,7 @@
             <!-- 2. Jumlah Personal -->
             <div class="col-md-3">
                 <label class="form-label fw-semibold small text-dark">
-                    <i class="bi bi-people me-1 text-muted"></i> Jumlah Personal
+                    Jumlah Personal
                 </label>
                 <select name="kapasitas" id="filterKapasitas" class="form-select auto-submit-filter">
                     <option value="">Semua ukuran grup</option>
@@ -109,13 +105,12 @@
                 </select>
             </div>
 
-            <!-- 3. Tarif per Jam (Ikut Menampilkan Saran Otomatis) -->
+            <!-- 3. Tarif per Jam -->
             <div class="col-md-3">
                 <label class="form-label fw-semibold small text-dark">
-                    <i class="bi {{ $adaFilterTarif ? 'bi-stars text-warning' : 'bi-tag text-muted' }} me-1"></i>
                     {{ $adaFilterTarif ? 'Tarif yang Disarankan (' . $daftarTarifTersedia->count() . ')' : 'Tarif per Jam' }}
                 </label>
-                <select name="harga_max" id="filterTarif" class="form-select auto-submit-filter {{ $adaFilterTarif ? 'border-warning fw-semibold' : '' }}">
+                <select name="harga_max" id="filterTarif" class="form-select auto-submit-filter {{ $adaFilterTarif ? 'border-primary fw-semibold' : '' }}">
                     <option value="">
                         {{ $adaFilterTarif && $ringkasanTarif ? 'Saran tarif (' . $ringkasanTarif . ')' : 'Semua tarif' }}
                     </option>
@@ -135,7 +130,7 @@
 
             <!-- Tombol Cari & Reset -->
             <div class="col-md-2 d-flex gap-2">
-                <button type="submit" class="btn btn-dark fw-semibold w-100">
+                <button type="submit" class="btn btn-brand w-100">
                     Cari
                 </button>
                 <a href="{{ route('katalog') }}" class="btn btn-outline-secondary" title="Reset Semua Filter">
@@ -144,20 +139,20 @@
             </div>
         </form>
 
-        <!-- Baris Pilihan Cepat Studio (Otomatis mengikuti saran) -->
+        <!-- Baris Pilihan Cepat Studio -->
         <?php if($studioDisarankan->isNotEmpty()): ?>
             <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-3 border-top">
                 <span class="text-muted small me-1">
                     {{ $adaFilterStudio ? 'Rekomendasi cocok:' : 'Pilih cepat:' }}
                 </span>
                 <a href="{{ route('katalog', request()->except(['cari', 'page'])) }}"
-                   class="btn btn-sm pill-studio {{ !request()->filled('cari') ? 'btn-dark' : 'btn-light border text-dark' }}">
+                   class="btn btn-sm pill-studio {{ !request()->filled('cari') ? 'btn-brand' : 'btn-light border text-dark' }}">
                     Semua ({{ $studioDisarankan->count() }})
                 </a>
                 <?php foreach($studioDisarankan as $item): ?>
                     <?php $namaItem = $item->nama ?? $item->nama_studio; ?>
                     <a href="{{ route('katalog', array_merge(request()->except('page'), ['cari' => $namaItem])) }}"
-                       class="btn btn-sm pill-studio {{ request('cari') == $namaItem ? 'btn-dark' : 'btn-light border text-dark' }}">
+                       class="btn btn-sm pill-studio {{ request('cari') == $namaItem ? 'btn-brand' : 'btn-light border text-dark' }}">
                         {{ $namaItem }}
                     </a>
                 <?php endforeach; ?>
@@ -170,14 +165,11 @@
 <div class="row g-4">
     <?php if($studios->isEmpty()): ?>
         <div class="col-12">
-            <div class="card border-0 shadow-sm text-center py-5 rounded-4">
+            <div class="card surface-card text-center py-5">
                 <div class="card-body py-4">
-                    <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle mb-3" style="width: 64px; height: 64px;">
-                        <i class="bi bi-search fs-3 text-muted"></i>
-                    </div>
                     <h5 class="fw-bold mb-1">Studio tidak ditemukan</h5>
-                    <p class="text-muted small mb-4">Tidak ada ruangan yang cocok dengan kombinasi filter tersebut. Klik tombol di bawah untuk melihat semua studio.</p>
-                    <a href="{{ route('katalog') }}" class="btn btn-dark px-4">Tampilkan Semua Studio</a>
+                    <p class="text-muted small mb-4">Tidak ada ruangan yang cocok dengan kombinasi filter tersebut.</p>
+                    <a href="{{ route('katalog') }}" class="btn btn-brand px-4">Tampilkan Semua Studio</a>
                 </div>
             </div>
         </div>
@@ -200,14 +192,14 @@
                 };
             ?>
             <div class="col-md-4">
-                <div class="card studio-card-luxury h-100 overflow-hidden text-white">
-                    <div class="position-relative ratio ratio-16x9 bg-dark overflow-hidden">
+                <div class="card studio-card h-100 overflow-hidden">
+                    <div class="position-relative ratio ratio-16x9 bg-light overflow-hidden">
                         <img src="{{ $fotoPath ? asset('storage/' . $fotoPath) : $fotoDefault }}"
                              class="studio-img w-100 h-100 object-fit-cover"
                              alt="{{ $namaStudio }}">
                         <?php if($studio->status): ?>
-                            <div class="position-absolute top-0 start-0 m-3">
-                                <span class="badge {{ in_array(strtolower($studio->status), ['tersedia', 'aktif']) ? 'bg-success' : 'bg-secondary' }} shadow-sm px-2 py-1">
+                            <div class="position-absolute top-0 start-0 m-2">
+                                <span class="badge {{ in_array(strtolower($studio->status), ['tersedia', 'aktif']) ? 'bg-success' : 'bg-secondary' }} px-2 py-1">
                                     {{ ucfirst($studio->status) }}
                                 </span>
                             </div>
@@ -216,41 +208,41 @@
 
                     <div class="card-body p-4 d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-start mb-1">
-                            <h5 class="card-title fw-bold mb-0 text-white">{{ $namaStudio }}</h5>
-                            <span class="small fw-semibold text-warning text-nowrap ms-2">
+                            <h5 class="card-title fw-bold mb-0 text-dark">{{ $namaStudio }}</h5>
+                            <span class="small fw-semibold text-dark text-nowrap ms-2">
                                 <i class="bi bi-star-fill text-warning"></i>
                                 {{ $jumlahUlasan > 0 ? number_format($avgRating, 1) : 'Baru' }}
                             </span>
                         </div>
 
-                        <p class="text-white-50 small mb-2">
-                            <i class="bi bi-people me-1 text-warning"></i> Kapasitas {{ $studio->kapasitas }} orang
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-people me-1"></i> Kapasitas {{ $studio->kapasitas }} orang
                             <?php if($jumlahUlasan > 0): ?>
                                 &bull; {{ $jumlahUlasan }} ulasan
                             <?php endif; ?>
                         </p>
 
                         <div class="mb-3">
-                            <span class="fw-bold text-warning fs-5">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
-                            <span class="text-white-50 small">/ jam</span>
+                            <span class="fw-bold fs-5" style="color: var(--app-accent);">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
+                            <span class="text-muted small">/ jam</span>
                         </div>
 
                         <?php if($studio->fasilitas->isNotEmpty()): ?>
                             <div class="d-flex flex-wrap gap-1 mb-4">
                                 <?php foreach($studio->fasilitas->take(3) as $fas): ?>
-                                    <span class="badge-fasilitas-dark">{{ $fas->nama_fasilitas ?? $fas->nama }}</span>
+                                    <span class="tag-fasilitas">{{ $fas->nama_fasilitas ?? $fas->nama }}</span>
                                 <?php endforeach; ?>
                                 <?php if($studio->fasilitas->count() > 3): ?>
-                                    <span class="badge-fasilitas-dark text-warning">+{{ $studio->fasilitas->count() - 3 }}</span>
+                                    <span class="tag-fasilitas text-muted">+{{ $studio->fasilitas->count() - 3 }}</span>
                                 <?php endif; ?>
                             </div>
                         <?php else: ?>
-                            <p class="card-text small text-white-50 mb-4">{{ Str::limit($studio->deskripsi, 85) }}</p>
+                            <p class="card-text small text-secondary mb-4">{{ Str::limit($studio->deskripsi, 85) }}</p>
                         <?php endif; ?>
 
                         <div class="mt-auto">
-                            <a href="{{ route('studio.detail', $studio) }}" class="btn w-100 btn-detail-gold">
-                                Lihat Detail & Jadwal
+                            <a href="{{ route('studio.detail', $studio) }}" class="btn btn-brand w-100 py-2">
+                                Lihat Detail &amp; Jadwal
                             </a>
                         </div>
                     </div>

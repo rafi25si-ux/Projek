@@ -39,6 +39,18 @@ class PembayaranAdminController extends Controller
                 'status' => 'Dikonfirmasi',
             ]);
 
+            $reservasi = $pembayaran->reservasi->loadMissing(['user', 'studio']);
+            $kode = $reservasi->kode_booking ?? $reservasi->kode;
+            $namaStudio = $reservasi->studio->nama ?? $reservasi->studio->nama_studio ?? 'Studio Musik';
+            $reservasi->kirimNotifikasiPelanggan(
+                judul: 'Pembayaran Berhasil & Dikonfirmasi',
+                pesan: "Pembayaran untuk {$namaStudio} (#{$kode}) telah disetujui! Jadwal studio Anda siap digunakan.",
+                kategori: 'pembayaran_berhasil',
+                ikon: 'bi-check-circle-fill',
+                warna: 'success',
+                aksiLabel: 'Lihat detail & cetak invoice'
+            );
+
             return back()->with('success', 'Pembayaran diterima dan jadwal reservasi telah dikonfirmasi.');
         }
 
@@ -50,6 +62,18 @@ class PembayaranAdminController extends Controller
         $pembayaran->reservasi->update([
             'status' => 'Menunggu pembayaran',
         ]);
+
+        $reservasi = $pembayaran->reservasi->loadMissing(['user', 'studio']);
+        $kode = $reservasi->kode_booking ?? $reservasi->kode;
+        $namaStudio = $reservasi->studio->nama ?? $reservasi->studio->nama_studio ?? 'Studio Musik';
+        $reservasi->kirimNotifikasiPelanggan(
+            judul: 'Pembayaran Ditolak',
+            pesan: "Bukti pembayaran untuk {$namaStudio} (#{$kode}) ditolak ({$validated['alasan_penolakan']}). Silakan unggah ulang bukti transfer.",
+            kategori: 'pembayaran_ditolak',
+            ikon: 'bi-exclamation-triangle-fill',
+            warna: 'danger',
+            aksiLabel: 'Unggah ulang bukti bayar'
+        );
 
         return back()->with('success', 'Pembayaran ditolak. Pelanggan diminta mengunggah ulang bukti pembayaran.');
     }

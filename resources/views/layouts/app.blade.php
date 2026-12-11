@@ -4,254 +4,211 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Studio Musik Positif')</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
+        :root {
+            --bs-primary: #2a6168;
+            --bs-primary-rgb: 42, 97, 104;
+            --bs-dark: #1e293b;
+            --bs-dark-rgb: 30, 41, 59;
+            --app-accent: #2a6168;
+            --app-accent-hover: #214e54;
+            --app-accent-soft: #eaf3f4;
+            --app-sidebar-bg: #1e293b;
+            --app-bg: #d7e3e5;
+            --app-border: #c6d6d9;
+        }
         body {
-            background-color: #f4f6f9;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--app-bg);
+            color: #1f2937;
             overflow-x: hidden;
         }
+        .btn-primary, .btn-brand {
+            --bs-btn-bg: var(--app-accent);
+            --bs-btn-border-color: var(--app-accent);
+            --bs-btn-color: #ffffff;
+            --bs-btn-hover-bg: var(--app-accent-hover);
+            --bs-btn-hover-border-color: var(--app-accent-hover);
+            --bs-btn-hover-color: #ffffff;
+            --bs-btn-active-bg: var(--app-accent-hover);
+            --bs-btn-active-border-color: var(--app-accent-hover);
+            background-color: var(--app-accent);
+            border-color: var(--app-accent);
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        .btn-primary:hover, .btn-brand:hover {
+            background-color: var(--app-accent-hover);
+            border-color: var(--app-accent-hover);
+            color: #ffffff;
+        }
+        .btn-outline-brand {
+            --bs-btn-color: var(--app-accent);
+            --bs-btn-border-color: #cbd5e1;
+            --bs-btn-bg: #ffffff;
+            --bs-btn-hover-bg: var(--app-accent-soft);
+            --bs-btn-hover-border-color: var(--app-accent);
+            --bs-btn-hover-color: var(--app-accent);
+            color: var(--app-accent);
+            border-color: #cbd5e1;
+            background: #ffffff;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        .btn-outline-brand:hover {
+            background-color: var(--app-accent-soft);
+            border-color: var(--app-accent);
+            color: var(--app-accent);
+        }
         .sidebar {
-            width: 260px;
+            width: 252px;
             min-height: 100vh;
-            background: linear-gradient(180deg, #1b1d23 0%, #14161b 100%);
-            color: #fff;
+            background-color: var(--app-sidebar-bg);
+            color: #e2e8f0;
             position: fixed;
             top: 0;
             left: 0;
             z-index: 1030;
-            border-right: 1px solid rgba(255, 255, 255, 0.06);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.25s ease;
         }
-
-        /* Efek Logo Brand */
         .sidebar-brand {
-            border-radius: 12px;
-            transition: all 0.25s ease;
+            border-radius: 8px;
+            color: #ffffff;
         }
-        .sidebar-brand i {
-            display: inline-block;
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), text-shadow 0.3s ease;
-        }
-        .sidebar-brand:hover i {
-            transform: rotate(-12deg) scale(1.15);
-            text-shadow: 0 0 14px rgba(255, 193, 7, 0.65);
-        }
-
-        /* Efek Item Menu Sidebar */
         .sidebar .nav-link {
-            position: relative;
-            overflow: hidden;
-            color: #adb5bd;
-            border-radius: 10px;
-            padding: 10px 14px;
-            margin-bottom: 6px;
+            color: #cbd5e1;
+            border-radius: 8px;
+            padding: 9px 12px;
+            margin-bottom: 4px;
+            font-size: 0.92rem;
             font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 11px;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            gap: 10px;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
         .sidebar .nav-link i {
-            font-size: 1.05rem;
-            transition: transform 0.25s ease, color 0.25s ease;
+            font-size: 1rem;
         }
-        .sidebar .nav-link::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 22%;
-            height: 56%;
-            width: 3.5px;
-            border-radius: 0 4px 4px 0;
-            background-color: #ffc107;
-            transform: scaleY(0);
-            transition: transform 0.25s ease;
-        }
-
-        /* Hover state menu tidak aktif */
         .sidebar .nav-link:not(.active):hover {
-            background-color: rgba(255, 193, 7, 0.1);
-            color: #ffd54f;
-            transform: translateX(5px);
-        }
-        .sidebar .nav-link:not(.active):hover::before {
-            transform: scaleY(1);
-        }
-        .sidebar .nav-link:not(.active):hover i {
-            transform: scale(1.15);
-            color: #ffc107;
-        }
-
-        /* Active state menu terpilih */
-        .sidebar .nav-link.active {
-            background: linear-gradient(135deg, #ffc107 0%, #ffca2c 100%);
-            color: #181a1f;
-            font-weight: 700;
-            box-shadow: 0 6px 18px rgba(255, 193, 7, 0.28);
-            transform: translateX(2px);
-        }
-        .sidebar .nav-link.active i {
-            color: #181a1f;
-            transform: scale(1.08);
-        }
-
-        /* Kartu Profil Bawah & Tombol Keluar */
-        .sidebar-profile-card {
-            background-color: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 12px;
-            padding: 10px 12px;
-            transition: background-color 0.25s ease, border-color 0.25s ease;
-        }
-        .sidebar-profile-card:hover {
             background-color: rgba(255, 255, 255, 0.07);
-            border-color: rgba(255, 193, 7, 0.25);
+            color: #ffffff;
         }
-        .btn-logout-modern {
-            border-radius: 10px;
-            font-weight: 500;
-            transition: all 0.25s ease;
+        .sidebar .nav-link.active {
+            background-color: var(--app-accent);
+            color: #ffffff;
+            font-weight: 600;
         }
-        .btn-logout-modern:hover {
-            background-color: #dc3545;
-            border-color: #dc3545;
-            color: #fff;
-            box-shadow: 0 4px 14px rgba(220, 53, 69, 0.35);
-            transform: translateY(-1px);
+        .sidebar-profile-card {
+            background-color: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 10px 12px;
         }
-
-        /* Topbar Desktop Notifikasi Dark-Gold */
         .pelanggan-topbar {
-            background: linear-gradient(90deg, #16181f 0%, #1d2029 100%);
-            border-bottom: 1px solid rgba(255, 193, 7, 0.22);
-            padding: 0.65rem 1.75rem;
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--app-border);
+            padding: 0.7rem 1.75rem;
         }
         .notif-dropdown-menu {
             width: 360px;
             max-width: 92vw;
-            background: #16181f;
-            border: 1px solid rgba(255, 193, 7, 0.3);
-            border-radius: 1rem;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-            color: #f8f9fa;
+            background: #ffffff;
+            border: 1px solid var(--app-border);
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
         }
-        .notif-item-luxury {
-            background: rgba(255, 255, 255, 0.03);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            transition: background-color 0.2s ease;
+        .notif-item-clean {
+            background: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background-color 0.15s ease;
         }
-        .notif-item-luxury:hover {
-            background: rgba(255, 193, 7, 0.1);
+        .notif-item-clean.notif-unread {
+            background: #f4f9f9;
         }
-
-        /* Background Kalem Bernuansa Studio Musik */
+        .notif-item-clean:hover {
+            background: #f8fafc;
+        }
         .main-wrapper {
-            margin-left: 260px;
+            margin-left: 252px;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             background:
-                radial-gradient(circle at 85% 15%, rgba(255, 193, 7, 0.09) 0%, transparent 45%),
-                radial-gradient(circle at 15% 85%, rgba(24, 26, 31, 0.06) 0%, transparent 45%),
-                linear-gradient(180deg, rgba(244, 246, 249, 0.88) 0%, rgba(244, 246, 249, 0.93) 100%),
-                url('https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1600&q=80') center/cover fixed no-repeat;
+                radial-gradient(circle at 85% 12%, rgba(42, 97, 104, 0.13) 0%, transparent 45%),
+                radial-gradient(circle at 12% 88%, rgba(30, 41, 59, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #dde8ea 0%, #d2dfe2 100%);
         }
-        .studio-card img {
-            height: 220px;
-            object-fit: cover;
+        .studio-card {
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid var(--app-border);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
         }
-
-        /* Komponen Tema Selaras (Dark-Gold Luxury + Clean Surface) */
-        .page-kicker {
-            background: rgba(255, 193, 7, 0.16);
-            color: #997404;
-            border: 1px solid rgba(255, 193, 7, 0.45);
-            font-weight: 700;
-            font-size: 0.76rem;
-            letter-spacing: 0.3px;
+        .studio-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 8px 20px rgba(16, 24, 40, 0.07);
         }
-        .studio-card-luxury {
-            border-radius: 18px;
-            background: linear-gradient(165deg, #1b1e26 0%, #12141a 60%, #0d0f13 100%);
-            border: 1px solid rgba(255, 193, 7, 0.22);
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
-            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        .studio-card .studio-img {
+            transition: transform 0.35s ease;
         }
-        .studio-card-luxury:hover {
-            transform: translateY(-4px);
-            border-color: rgba(255, 193, 7, 0.58);
-            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32), 0 0 20px rgba(255, 193, 7, 0.1);
+        .studio-card:hover .studio-img {
+            transform: scale(1.03);
         }
-        .studio-card-luxury .studio-img {
-            transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-        .studio-card-luxury:hover .studio-img {
-            transform: scale(1.04);
-        }
-        .badge-fasilitas-dark {
-            background-color: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: #e2e8f0;
+        .tag-fasilitas {
+            background-color: #f1f5f9;
+            color: #475569;
             font-weight: 500;
             font-size: 0.74rem;
-            padding: 0.35em 0.7em;
-            border-radius: 8px;
-        }
-        .btn-detail-gold {
-            background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
-            border: none;
-            color: #12141a;
-            border-radius: 11px;
-            padding: 0.65rem 1rem;
-            font-weight: 700;
-            transition: box-shadow 0.25s ease, filter 0.25s ease;
-        }
-        .btn-detail-gold:hover {
-            filter: brightness(1.06);
-            color: #090a0d;
-            box-shadow: 0 8px 20px rgba(255, 193, 7, 0.35);
+            padding: 0.3em 0.65em;
+            border-radius: 6px;
         }
         .surface-card {
-            border-radius: 18px;
+            border-radius: 12px;
             background: #ffffff;
-            border: 1px solid rgba(0, 0, 0, 0.06);
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--app-border);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
         }
-        .table-luxury thead th {
-            background-color: #16181d;
-            color: #f8f9fa;
+        .table-clean thead th {
+            background-color: #f8fafc;
+            color: #475569;
             font-weight: 600;
             font-size: 0.78rem;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            border: none;
-            padding: 0.95rem 1rem;
+            letter-spacing: 0.4px;
+            border-bottom: 1px solid var(--app-border);
+            padding: 0.85rem 1rem;
         }
-        .table-luxury tbody td {
-            padding: 0.95rem 1rem;
-            border-bottom: 1px solid #f1f3f5;
+        .table-clean tbody td {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
             vertical-align: middle;
         }
-        .table-luxury tbody tr:hover {
-            background-color: rgba(255, 193, 7, 0.04);
+        .table-clean tbody tr:hover {
+            background-color: #f8fafc;
         }
         .alert {
-            border: none;
-            border-radius: 14px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+            border-radius: 10px;
         }
         .pagination .page-link {
-            color: #181a1f;
-            border-radius: 8px;
+            color: #334155;
+            border-radius: 6px;
             margin: 0 2px;
-            border-color: #dee2e6;
+            border-color: #e2e8f0;
         }
         .pagination .page-item.active .page-link {
-            background-color: #181a1f;
-            border-color: #181a1f;
-            color: #ffc107;
-            font-weight: 700;
+            background-color: var(--app-accent);
+            border-color: var(--app-accent);
+            color: #ffffff;
+            font-weight: 600;
         }
         @media (max-width: 991.98px) {
             .sidebar {
@@ -285,13 +242,13 @@
     @endphp
 
     <!-- Sidebar Kiri -->
-    <aside class="sidebar d-flex flex-column p-3 shadow" id="appSidebar">
-        <a href="{{ route('home') }}" class="sidebar-brand d-flex align-items-center text-decoration-none text-warning fs-5 fw-bold px-2 py-2 mb-3 border-bottom border-secondary border-opacity-50">
-            <i class="bi bi-music-note-beamed me-2 fs-4"></i>
-            <span>Studio Musik Positif</span>
+    <aside class="sidebar d-flex flex-column p-3" id="appSidebar">
+        <a href="{{ route('home') }}" class="sidebar-brand d-flex align-items-center gap-3 text-decoration-none fs-6 fw-bold px-2 py-2 mb-3 border-bottom border-white border-opacity-10">
+            @include('partials.brand-logo', ['size' => 54])
+            <span style="line-height: 1.25;">Studio Musik Positif</span>
         </a>
 
-        <div class="small text-uppercase text-secondary fw-semibold px-2 mb-2" style="font-size: 0.72rem; letter-spacing: 0.8px;">
+        <div class="small text-uppercase text-secondary fw-semibold px-2 mb-2" style="font-size: 0.7rem; letter-spacing: 0.7px;">
             Menu Utama
         </div>
         <ul class="nav flex-column mb-auto">
@@ -308,8 +265,8 @@
 
             @auth
                 @if(auth()->user()->role === 'pelanggan')
-                    <div class="small text-uppercase text-secondary fw-semibold px-2 mt-3 mb-2" style="font-size: 0.72rem; letter-spacing: 0.8px;">
-                        Area Pelanggan
+                    <div class="small text-uppercase text-secondary fw-semibold px-2 mt-3 mb-2" style="font-size: 0.7rem; letter-spacing: 0.7px;">
+                        Menu Pelanggan
                     </div>
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('riwayat*') ? 'active' : '' }}" href="{{ route('riwayat') }}">
@@ -327,7 +284,7 @@
                                 <i class="bi bi-star"></i> Ulasan & Rating
                             </span>
                             @if($siapDiulasCount > 0)
-                                <span class="badge rounded-pill {{ request()->routeIs('ulasan.*') ? 'bg-dark text-warning' : 'bg-warning text-dark' }} fw-bold">
+                                <span class="badge rounded-pill {{ request()->routeIs('ulasan.*') ? 'bg-white text-dark' : 'bg-light text-dark' }} fw-semibold">
                                     {{ $siapDiulasCount }}
                                 </span>
                             @endif
@@ -337,30 +294,30 @@
             @endauth
         </ul>
 
-        <!-- Bagian Bawah Sidebar: Akun / Login -->
+        <!-- Bagian Bawah Sidebar -->
         @if(!request()->routeIs('login', 'register', 'password.request'))
-            <div class="pt-3 border-top border-secondary border-opacity-50">
+            <div class="pt-3 border-top border-white border-opacity-10">
                 @guest
                     <div class="d-grid gap-2">
-                        <a href="{{ route('login') }}" class="btn btn-outline-light btn-sm rounded-3">
-                            <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
+                        <a href="{{ route('login') }}" class="btn btn-outline-light btn-sm rounded-2">
+                            Masuk
                         </a>
-                        <a href="{{ route('register') }}" class="btn btn-warning btn-sm fw-semibold text-dark rounded-3">
-                            <i class="bi bi-person-plus me-1"></i> Daftar Akun
+                        <a href="{{ route('register') }}" class="btn btn-brand btn-sm rounded-2">
+                            Daftar Akun
                         </a>
                     </div>
                 @else
                     <div class="sidebar-profile-card d-flex align-items-center justify-content-between mb-2">
                         <div class="text-truncate">
                             <div class="small fw-semibold text-white text-truncate">
-                                <i class="bi bi-person-circle text-warning me-1"></i> {{ auth()->user()->name }}
+                                <i class="bi bi-person-circle me-1 opacity-75"></i> {{ auth()->user()->name }}
                             </div>
-                            <small class="text-secondary text-capitalize" style="font-size: 0.75rem;">{{ auth()->user()->role }}</small>
+                            <small class="text-secondary text-capitalize" style="font-size: 0.74rem;">{{ auth()->user()->role }}</small>
                         </div>
                     </div>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="btn btn-outline-danger btn-sm w-100 btn-logout-modern">
+                        <button type="submit" class="btn btn-outline-light btn-sm w-100 rounded-2 opacity-75">
                             <i class="bi bi-box-arrow-right me-1"></i> Keluar
                         </button>
                     </form>
@@ -369,79 +326,54 @@
         @endif
     </aside>
 
-    <!-- Konten Utama Kanan -->
+    <!-- Konten Utama -->
     <div class="main-wrapper">
         <!-- Topbar Mobile -->
-        <header class="bg-dark text-white p-3 d-flex justify-content-between align-items-center d-lg-none sticky-top shadow-sm">
-            <span class="fw-bold text-warning"><i class="bi bi-music-note-beamed me-1"></i> Studio Musik Positif</span>
+        <header class="bg-white border-bottom p-3 d-flex justify-content-between align-items-center d-lg-none sticky-top">
+            <span class="fw-bold text-dark d-inline-flex align-items-center gap-2">
+                @include('partials.brand-logo', ['size' => 34])
+                <span>Studio Musik Positif</span>
+            </span>
             <div class="d-flex align-items-center gap-2">
-                @if(auth()->check() && auth()->user()->role === 'pelanggan' && $siapDiulasCount > 0)
-                    <a href="{{ route('ulasan.index') }}" class="btn btn-warning btn-sm position-relative">
-                        <i class="bi bi-bell-fill"></i>
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                            {{ $siapDiulasCount }}
-                        </span>
-                    </a>
+                @if(auth()->check() && auth()->user()->role === 'pelanggan')
+                    @include('partials.notif-dropdown')
                 @endif
-                <button class="btn btn-outline-warning btn-sm" type="button" onclick="document.getElementById('appSidebar').classList.toggle('show')">
+                <button class="btn btn-light border btn-sm" type="button" onclick="document.getElementById('appSidebar').classList.toggle('show')">
                     <i class="bi bi-list fs-5"></i>
                 </button>
             </div>
         </header>
 
-        <!-- Topbar Desktop Notifikasi Pelanggan -->
+        <!-- Topbar Desktop -->
         @if(auth()->check() && auth()->user()->role === 'pelanggan')
+            @php
+                $latestUnread = $unreadNotifs->first();
+            @endphp
             <div class="pelanggan-topbar d-none d-lg-flex justify-content-between align-items-center">
-                <div class="small text-white-50">
-                    @if($siapDiulasCount > 0)
-                        <span class="text-warning fw-semibold">
-                            <i class="bi bi-stars me-1"></i> Sesi studio Anda telah selesai! Bagaimana pengalaman Anda di ruangan?
-                        </span>
-                        <a href="{{ route('ulasan.index') }}" class="text-white fw-bold text-decoration-underline ms-1">
-                            Ayo ulas kami sekarang &rarr;
+                <div class="small text-secondary">
+                    @if($latestUnread)
+                        <span class="fw-semibold text-dark">{{ $latestUnread->data['judul'] ?? 'Pemberitahuan Baru' }}:</span>
+                        <span class="ms-1">{{ \Illuminate\Support\Str::limit($latestUnread->data['pesan'] ?? '', 75) }}</span>
+                        <a href="{{ route('notifikasi.baca', $latestUnread->id) }}" class="fw-semibold text-decoration-none ms-2" style="color: var(--app-accent);">
+                            Buka &rarr;
+                        </a>
+                    @elseif($siapDiulasCount > 0)
+                        <span>Anda memiliki <strong class="text-dark">{{ $siapDiulasCount }}</strong> sesi selesai yang belum diulas.</span>
+                        <a href="{{ route('ulasan.index') }}" class="fw-semibold text-decoration-none ms-1" style="color: var(--app-accent);">
+                            Beri ulasan &rarr;
                         </a>
                     @else
-                        <span>Selamat datang kembali, <strong class="text-white">{{ auth()->user()->name }}</strong></span>
+                        <span>Halo, <strong class="text-dark">{{ auth()->user()->name }}</strong></span>
                     @endif
                 </div>
 
-                <!-- Dropdown Lonceng Notifikasi -->
-                <div class="dropdown">
-                    <button class="btn btn-sm position-relative rounded-pill px-3 py-1"
-                            style="background: rgba(255, 193, 7, 0.14); border: 1px solid rgba(255, 193, 7, 0.35); color: #ffc107;"
-                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-bell-fill me-1"></i> Notifikasi
-                        @if($unreadNotifs->count() > 0)
-                            <span class="badge rounded-pill bg-danger ms-1">{{ $unreadNotifs->count() }}</span>
-                        @endif
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end notif-dropdown-menu p-0 overflow-hidden mt-2">
-                        <div class="px-3 py-2 border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
-                            <span class="small fw-bold text-warning">Pemberitahuan Sesi Studio</span>
-                            <span class="badge bg-warning text-dark rounded-pill">{{ $unreadNotifs->count() }} Baru</span>
-                        </div>
-                        <div style="max-height: 290px; overflow-y: auto;">
-                            @forelse($unreadNotifs as $notif)
-                                <a href="{{ $notif->data['url'] ?? route('ulasan.index') }}"
-                                   class="d-block text-decoration-none p-3 notif-item-luxury">
-                                    <div class="small fw-bold text-warning mb-1">
-                                        <i class="bi bi-star-fill me-1"></i> {{ $notif->data['judul'] ?? 'Ayo Ulas Kami!' }}
-                                    </div>
-                                    <div class="small text-light opacity-75">
-                                        {{ $notif->data['pesan'] ?? 'Bagaimana pengalaman Anda di studio yang telah dibooking? Ayo ulas kami!' }}
-                                    </div>
-                                    <small class="text-white-50 d-block mt-1" style="font-size: 0.72rem;">
-                                        {{ $notif->created_at->diffForHumans() }} &bull; Klik untuk memberi ulasan
-                                    </small>
-                                </a>
-                            @empty
-                                <div class="p-4 text-center text-white-50 small">
-                                    <i class="bi bi-bell-slash fs-4 d-block mb-1 text-warning opacity-50"></i>
-                                    Belum ada notifikasi baru.
-                                </div>
-                            @endforelse
-                        </div>
-                    </div>
+                <div class="d-flex align-items-center gap-2">
+                    @include('partials.notif-dropdown')
+                    <span class="d-inline-flex align-items-center gap-2"
+                          style="background-color: #ffffff; border: 1.5px solid #94a3b8; color: #1e293b; height: 36px; padding: 0 14px; font-size: 0.84rem; font-weight: 600; border-radius: 8px;">
+                        <i class="bi bi-person-circle" style="color: #2a6168;"></i>
+                        <span>{{ auth()->user()->name }}</span>
+                    </span>
                 </div>
             </div>
         @endif
@@ -463,7 +395,7 @@
             @yield('content')
         </main>
 
-        <footer class="bg-white bg-opacity-75 border-top text-secondary py-3 mt-auto">
+        <footer class="bg-white border-top text-secondary py-3 mt-auto">
             <div class="container-fluid px-4 px-lg-5 d-flex justify-content-between align-items-center small">
                 <span class="fw-semibold text-dark">Studio Musik Positif</span>
                 <span>&copy; {{ date('Y') }} Sistem Reservasi Studio Musik.</span>

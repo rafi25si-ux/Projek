@@ -3,59 +3,36 @@
 @section('title', 'Beranda - Studio Musik Positif')
 
 @section('content')
-<style>
-    /* Hero Banner dengan Background Studio Kalem & Gradasi Dark-Gold */
-    .hero-banner-modern {
-        position: relative;
-        border-radius: 20px;
-        overflow: hidden;
-        border: 1px solid rgba(255, 193, 7, 0.28);
-        background: linear-gradient(125deg, rgba(16, 18, 23, 0.96) 0%, rgba(22, 24, 30, 0.88) 60%, rgba(42, 36, 21, 0.82) 100%),
-                    url('https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
-    }
-
-    /* Tombol Utama Jelajahi Katalog */
-    .btn-hero-cta {
-        background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
-        border: none;
-        border-radius: 12px;
-        padding: 0.78rem 1.6rem;
-        color: #12141a;
-        transition: box-shadow 0.25s ease, filter 0.25s ease;
-        box-shadow: 0 8px 22px rgba(255, 193, 7, 0.3);
-    }
-    .btn-hero-cta:hover {
-        filter: brightness(1.06);
-        color: #090a0d;
-        box-shadow: 0 12px 28px rgba(255, 193, 7, 0.45);
-    }
-</style>
-
-<!-- Hero Banner -->
-<div class="hero-banner-modern p-4 p-md-5 mb-5 text-white">
-    <div class="container-fluid py-2 py-md-3">
-        <span class="badge rounded-pill px-3 py-2 mb-3 fw-semibold"
-              style="background: rgba(255, 193, 7, 0.16); color: #ffc107; border: 1px solid rgba(255, 193, 7, 0.38);">
-            <i class="bi bi-lightning-charge-fill me-1"></i> Booking Online 24/7
-        </span>
-        <h1 class="display-5 fw-bold mb-3">Latihan & Rekaman Tanpa Ribet</h1>
-        <p class="col-md-8 fs-5 text-white-50 mb-4">
-            Pilih studio musik terbaik lengkap dengan peralatan standar panggung. Cek ketersediaan jadwal secara real-time dan pesan langsung dari rumah.
-        </p>
-        <a href="{{ route('katalog') }}" class="btn btn-lg fw-bold btn-hero-cta">
-            <i class="bi bi-search me-2"></i> Jelajahi Katalog Studio
-        </a>
+<!-- Hero dengan Background Studio Musik -->
+<div class="surface-card p-4 p-md-5 mb-5"
+     style="background: linear-gradient(115deg, rgba(30, 41, 59, 0.90) 0%, rgba(42, 71, 79, 0.78) 55%, rgba(30, 41, 59, 0.56) 100%), url('https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat; border: none; color: #ffffff;">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <h1 class="h2 fw-bold mb-2">Studio Musik Positif</h1>
+            <p class="mb-4 opacity-75" style="max-width: 580px;">
+                Pilih ruangan latihan atau rekaman yang sesuai kebutuhan band Anda, cek jadwal kosong secara langsung, dan pesan tanpa harus datang ke lokasi terlebih dahulu.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('katalog') }}" class="btn btn-light fw-semibold px-4 py-2 rounded-2 text-dark">
+                    <i class="bi bi-search me-1"></i> Lihat Katalog Studio
+                </a>
+                @guest
+                    <a href="{{ route('register') }}" class="btn btn-outline-light px-4 py-2 rounded-2">
+                        Buat Akun
+                    </a>
+                @endguest
+            </div>
+        </div>
     </div>
 </div>
 
-<!-- Studio Pilihan -->
-<div class="d-flex justify-content-between align-items-center mb-4">
+<!-- Daftar Studio Pilihan -->
+<div class="d-flex justify-content-between align-items-center mb-3">
     <div>
-        <h4 class="fw-bold mb-0 text-dark">Studio Pilihan</h4>
-        <p class="text-muted small mb-0">Ruangan favorit dengan akustik dan peralatan siap pakai</p>
+        <h4 class="fw-bold mb-0 text-dark">Daftar Studio</h4>
+        <p class="text-muted small mb-0">Pilihan ruangan yang siap digunakan untuk latihan maupun rekaman</p>
     </div>
-    <a href="{{ route('katalog') }}" class="btn btn-dark btn-sm rounded-pill px-3 py-2 fw-semibold border border-warning border-opacity-25 text-warning">
+    <a href="{{ route('katalog') }}" class="btn btn-outline-brand btn-sm px-3 py-2">
         Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
     </a>
 </div>
@@ -79,14 +56,14 @@
             };
         @endphp
         <div class="col-md-4">
-            <div class="card studio-card-luxury h-100 overflow-hidden text-white">
-                <div class="position-relative ratio ratio-16x9 bg-dark overflow-hidden">
+            <div class="card studio-card h-100 overflow-hidden">
+                <div class="position-relative ratio ratio-16x9 bg-light overflow-hidden">
                     <img src="{{ $fotoPath ? asset('storage/' . $fotoPath) : $fotoDefault }}"
                          class="studio-img w-100 h-100 object-fit-cover"
                          alt="{{ $namaStudio }}">
                     @if($studio->status)
-                        <div class="position-absolute top-0 start-0 m-3">
-                            <span class="badge {{ in_array(strtolower($studio->status), ['tersedia', 'aktif']) ? 'bg-success' : 'bg-secondary' }} shadow-sm px-2 py-1">
+                        <div class="position-absolute top-0 start-0 m-2">
+                            <span class="badge {{ in_array(strtolower($studio->status), ['tersedia', 'aktif']) ? 'bg-success' : 'bg-secondary' }} px-2 py-1">
                                 {{ ucfirst($studio->status) }}
                             </span>
                         </div>
@@ -95,41 +72,41 @@
 
                 <div class="card-body p-4 d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-start mb-1">
-                        <h5 class="card-title fw-bold mb-0 text-white">{{ $namaStudio }}</h5>
-                        <span class="small fw-semibold text-warning text-nowrap ms-2">
+                        <h5 class="card-title fw-bold mb-0 text-dark">{{ $namaStudio }}</h5>
+                        <span class="small fw-semibold text-dark text-nowrap ms-2">
                             <i class="bi bi-star-fill text-warning"></i>
                             {{ $avgRating ? number_format($avgRating, 1) : 'Baru' }}
                         </span>
                     </div>
 
-                    <p class="text-white-50 small mb-2">
-                        <i class="bi bi-people me-1 text-warning"></i> Kapasitas {{ $studio->kapasitas }} orang
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-people me-1"></i> Kapasitas {{ $studio->kapasitas }} orang
                         @if($jumlahUlasan > 0)
                             &bull; {{ $jumlahUlasan }} ulasan
                         @endif
                     </p>
 
                     <div class="mb-3">
-                        <span class="fw-bold text-warning fs-5">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
-                        <span class="text-white-50 small">/ jam</span>
+                        <span class="fw-bold fs-5" style="color: var(--app-accent);">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
+                        <span class="text-muted small">/ jam</span>
                     </div>
 
                     @if($studio->fasilitas->isNotEmpty())
                         <div class="d-flex flex-wrap gap-1 mb-4">
                             @foreach($studio->fasilitas->take(3) as $fas)
-                                <span class="badge-fasilitas-dark">{{ $fas->nama_fasilitas ?? $fas->nama }}</span>
+                                <span class="tag-fasilitas">{{ $fas->nama_fasilitas ?? $fas->nama }}</span>
                             @endforeach
                             @if($studio->fasilitas->count() > 3)
-                                <span class="badge-fasilitas-dark text-warning">+{{ $studio->fasilitas->count() - 3 }}</span>
+                                <span class="tag-fasilitas text-muted">+{{ $studio->fasilitas->count() - 3 }}</span>
                             @endif
                         </div>
                     @else
-                        <p class="card-text small text-white-50 mb-4">{{ Str::limit($studio->deskripsi, 85) }}</p>
+                        <p class="card-text small text-secondary mb-4">{{ Str::limit($studio->deskripsi, 85) }}</p>
                     @endif
 
                     <div class="mt-auto">
-                        <a href="{{ route('studio.detail', $studio) }}" class="btn w-100 btn-detail-gold">
-                            Lihat Detail & Jadwal
+                        <a href="{{ route('studio.detail', $studio) }}" class="btn btn-brand w-100 py-2">
+                            Lihat Detail &amp; Jadwal
                         </a>
                     </div>
                 </div>
@@ -137,7 +114,7 @@
         </div>
     @empty
         <div class="col-12">
-            <div class="alert alert-info rounded-4">Belum ada studio yang tersedia saat ini.</div>
+            <div class="alert alert-info">Belum ada studio yang tersedia saat ini.</div>
         </div>
     @endforelse
 </div>

@@ -13,8 +13,8 @@
     <!-- Form Tambah Promo -->
     <div class="col-lg-4">
         <div class="admin-card overflow-hidden">
-            <div class="admin-card-dark-header">
-                <h6 class="fw-bold mb-0"><i class="bi bi-ticket-perforated text-warning me-2"></i>Buat Promo Baru</h6>
+            <div class="admin-card-header">
+                <h6 class="fw-bold mb-0">Buat Promo Baru</h6>
             </div>
             <div class="p-4">
                 <form action="{{ route('admin.promo.store') }}" method="POST">
@@ -46,7 +46,7 @@
                             <input type="date" name="berlaku_sampai" class="form-control" value="{{ now()->addDays(30)->toDateString() }}" required>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-admin-gold w-100 py-2">Simpan Promo</button>
+                    <button type="submit" class="btn btn-admin-primary w-100 py-2">Simpan Promo</button>
                 </form>
             </div>
         </div>

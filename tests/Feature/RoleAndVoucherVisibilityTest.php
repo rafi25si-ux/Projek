@@ -2,13 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Models\Pembayaran;
 use App\Models\Promo;
 use App\Models\Reservasi;
 use App\Models\Studio;
 use App\Models\Ulasan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RoleAndVoucherVisibilityTest extends TestCase
@@ -224,12 +227,12 @@ class RoleAndVoucherVisibilityTest extends TestCase
             ->assertSessionHas('error');
         $this->assertDatabaseCount('ulasans', 0);
 
-        // Admin confirms reservation (Dikonfirmasi)
+        // Admin marks reservation Selesai (auto-notifies customer to review)
         $this->actingAs($admin)
-            ->patch(route('admin.reservasi.status', $reservasi), ['status' => 'Dikonfirmasi'])
+            ->patch(route('admin.reservasi.status', $reservasi), ['status' => 'Selesai'])
             ->assertSessionHas('success');
 
-        // Pelanggan sees review CTA in riwayat, dedicated ulasan menu/page, and review form in studio detail & riwayat detail
+        // Pelanggan sees review CTA in riwayat, dedicated ulasan menu/page, and review form in riwayat detail
         $this->actingAs($pelanggan)->get(route('riwayat'))->assertSee('Beri Ulasan');
         $this->actingAs($pelanggan)->get(route('ulasan.index'))
             ->assertOk()
@@ -237,7 +240,6 @@ class RoleAndVoucherVisibilityTest extends TestCase
             ->assertSee('SMP-20261202-TEST')
             ->assertSee('Pilih Rating Bintang');
         $this->actingAs($pelanggan)->get(route('riwayat.detail', $reservasi))->assertSee('Pilih Rating Bintang');
-        $this->actingAs($pelanggan)->get(route('studio.detail', $studio))->assertSee('Tambah Ulasan & Rating Anda', false);
 
         // Pelanggan submits rating & review
         $this->actingAs($pelanggan)
@@ -264,8 +266,10 @@ class RoleAndVoucherVisibilityTest extends TestCase
         $this->actingAs($pelanggan)->get(route('studio.detail', $studio))
             ->assertSee('Akustik studio mantap dan peralatan sangat terawat!');
 
-        $this->actingAs($admin)->get(route('admin.ulasan.index', ['studio_id' => $studio->id, 'rating' => 5]))
+        $this->actingAs($admin)->get(route('admin.ulasan.index'))
             ->assertOk()
+            ->assertDontSee('Filter Studio')
+            ->assertDontSee('Filter Rating')
             ->assertSee('Budi Musisi')
             ->assertSee('SMP-20261202-TEST')
             ->assertSee('Akustik studio mantap dan peralatan sangat terawat!');
@@ -287,5 +291,106 @@ class RoleAndVoucherVisibilityTest extends TestCase
             ->delete(route('admin.ulasan.destroy', $ulasan))
             ->assertSessionHas('success');
         $this->assertDatabaseCount('ulasans', 0);
+    }
+
+    public function test_calm_palette_custom_logo_and_full_lifecycle_notifications(): void
+    {
+        Storage::fake('public');
+        $studio = $this->createStudio();
+
+        $admin = User::create([
+            'name' => 'Admin Notif',
+            'email' => 'adminnotif@test.com',
+            'password' => Hash::make('secret123'),
+            'no_hp' => '08123456789',
+            'role' => 'admin',
+            'status' => 'aktif',
+        ]);
+
+        $pelanggan = User::create([
+            'name' => 'Sari Musisi',
+            'email' => 'sari@test.com',
+            'password' => Hash::make('secret123'),
+            'no_hp' => '08987654321',
+            'role' => 'pelanggan',
+            'status' => 'aktif',
+        ]);
+
+        // 1. Clean human-crafted palette & custom SVG logo rendered + white bordered topbar pills of equal height on both customer and admin
+        $homeResp = $this->actingAs($pelanggan)->get(route('home'));
+        $homeResp->assertOk()
+            ->assertSee('brand-emblem')
+            ->assertSee('--app-accent: #2a6168', false)
+            ->assertSee('background-color: #ffffff; border: 1.5px solid #94a3b8', false)
+            ->assertSee('height: 36px', false)
+            ->assertSee('Sari Musisi')
+            ->assertDontSee('bi-music-note-beamed')
+            ->assertDontSee('#ffc107');
+
+        $adminResp = $this->actingAs($admin)->get(route('admin.dashboard'));
+        $adminResp->assertOk()
+            ->assertSee('brand-emblem')
+            ->assertSee('--app-accent: #2a6168', false)
+            ->assertSee('background-color: #ffffff; border: 1.5px solid #94a3b8', false)
+            ->assertSee('height: 36px', false)
+            ->assertSee('Admin Notif')
+            ->assertDontSee('bi-music-note-beamed')
+            ->assertDontSee('#ffc107');
+
+        // 2. Pelanggan books studio -> receives booking notification
+        $besok = now()->addDay()->toDateString();
+        $this->actingAs($pelanggan)->post(route('booking.store', $studio), [
+            'tanggal' => $besok,
+            'jam_mulai' => '13:00',
+            'durasi_jam' => 2,
+        ])->assertRedirect();
+
+        $reservasi = Reservasi::where('user_id', $pelanggan->id)->firstOrFail();
+        $this->assertTrue(
+            $pelanggan->unreadNotifications()->where('data->judul', 'Reservasi Berhasil Dibuat')->exists()
+        );
+
+        // 3. Pelanggan uploads payment proof -> both pelanggan & admin notified
+        $this->actingAs($pelanggan)->post(route('riwayat.upload_bukti', $reservasi), [
+            'metode_pembayaran' => 'Transfer Bank Mandiri',
+            'bukti' => UploadedFile::fake()->image('bukti.jpg'),
+        ])->assertSessionHas('success');
+
+        $this->assertTrue(
+            $pelanggan->unreadNotifications()->where('data->judul', 'Bukti Pembayaran Terunggah')->exists()
+        );
+        $this->assertTrue(
+            $admin->unreadNotifications()->where('data->judul', 'Pembayaran Baru Perlu Verifikasi')->exists()
+        );
+
+        // 4. Admin rejects then approves payment -> pelanggan receives both notifications
+        $pembayaran = Pembayaran::where('reservasi_id', $reservasi->id)->firstOrFail();
+        $this->actingAs($admin)->post(route('admin.pembayaran.verifikasi', $pembayaran), [
+            'aksi' => 'tolak',
+            'alasan_penolakan' => 'Foto buram',
+        ])->assertSessionHas('success');
+
+        $this->assertTrue(
+            $pelanggan->unreadNotifications()->where('data->judul', 'Pembayaran Ditolak')->exists()
+        );
+
+        $this->actingAs($admin)->post(route('admin.pembayaran.verifikasi', $pembayaran), [
+            'aksi' => 'terima',
+        ])->assertSessionHas('success');
+
+        $notifSukses = $pelanggan->unreadNotifications()->where('data->judul', 'Pembayaran Berhasil & Dikonfirmasi')->first();
+        $this->assertNotNull($notifSukses);
+
+        // 5. Pelanggan UI shows payment success notification & clicking marks it read
+        $this->actingAs($pelanggan)->get(route('home'))
+            ->assertSee('Pembayaran Berhasil &amp; Dikonfirmasi', false);
+
+        $this->actingAs($pelanggan)->get(route('notifikasi.baca', $notifSukses->id))
+            ->assertRedirect(route('riwayat.detail', $reservasi));
+        $this->assertNotNull($notifSukses->fresh()->read_at);
+
+        // 6. Mark all read works cleanly
+        $this->actingAs($pelanggan)->post(route('notifikasi.baca_semua'))->assertRedirect();
+        $this->assertSame(0, $pelanggan->unreadNotifications()->count());
     }
 }

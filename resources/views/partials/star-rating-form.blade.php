@@ -53,8 +53,8 @@
         @enderror
     </div>
 
-    <button type="submit" class="btn btn-detail-gold px-4">
-        <i class="bi bi-send-fill me-1"></i> Kirim Ulasan & Rating
+    <button type="submit" class="btn btn-brand px-4">
+        <i class="bi bi-send me-1"></i> Kirim Ulasan &amp; Rating
     </button>
 </form>
 

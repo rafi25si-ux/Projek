@@ -10,8 +10,8 @@
 </div>
 
 <div class="admin-card overflow-hidden mb-4">
-    <div class="admin-card-dark-header">
-        <h6 class="fw-bold mb-0"><i class="bi bi-pencil-square text-warning me-2"></i>Perbarui Data Studio</h6>
+    <div class="admin-card-header">
+        <h6 class="fw-bold mb-0">Perbarui Data Studio</h6>
     </div>
     <div class="p-4">
         <form action="{{ route('admin.studio.update', $studio) }}" method="POST" enctype="multipart/form-data">
@@ -66,8 +66,8 @@
 
             <hr class="my-4">
             <div class="d-flex justify-content-end gap-2">
-                <a href="{{ route('admin.studio.index') }}" class="btn btn-outline-secondary rounded-3 px-4">Batal</a>
-                <button type="submit" class="btn btn-admin-gold px-4">Simpan Perubahan</button>
+                <a href="{{ route('admin.studio.index') }}" class="btn btn-outline-secondary rounded-2 px-4">Batal</a>
+                <button type="submit" class="btn btn-admin-primary px-4">Simpan Perubahan</button>
             </div>
         </form>
     </div>
@@ -76,8 +76,8 @@
 <!-- Galeri Foto Saat Ini -->
 @if($studio->fotos->isNotEmpty())
 <div class="admin-card overflow-hidden">
-    <div class="admin-card-dark-header">
-        <h6 class="fw-bold mb-0"><i class="bi bi-images text-warning me-2"></i>Galeri Foto Studio Saat Ini</h6>
+    <div class="admin-card-header">
+        <h6 class="fw-bold mb-0">Galeri Foto Studio Saat Ini</h6>
     </div>
     <div class="p-4">
         <div class="row g-3">

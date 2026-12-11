@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\AktivitasReservasiNotification;
 use App\Notifications\SesiSelesaiUlasanNotification;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -57,11 +58,90 @@ class Reservasi extends Model
         return $this->hasOne(Ulasan::class);
     }
 
+    public function kirimNotifikasiPelanggan(
+        string $judul,
+        string $pesan,
+        string $kategori = 'info',
+        string $ikon = 'bi-bell-fill',
+        string $warna = 'info',
+        string $aksiLabel = 'Lihat detail reservasi',
+        ?string $url = null
+    ): void {
+        $this->loadMissing('user');
+
+        if (! $this->user) {
+            return;
+        }
+
+        try {
+            $kode = $this->kode_booking ?? $this->kode;
+            $this->user->notify(new AktivitasReservasiNotification(
+                judul: $judul,
+                pesan: $pesan,
+                url: $url ?? route('riwayat.detail', $this),
+                kategori: $kategori,
+                ikon: $ikon,
+                warna: $warna,
+                aksiLabel: $aksiLabel,
+                reservasiId: $this->id,
+                kodeBooking: $kode,
+            ));
+        } catch (\Throwable $e) {
+            Log::warning('Gagal kirim notifikasi pelanggan: ' . $e->getMessage());
+        }
+    }
+
+    public function kirimNotifikasiAdmin(
+        string $judul,
+        string $pesan,
+        string $url,
+        string $kategori = 'admin_info',
+        string $ikon = 'bi-bell-fill',
+        string $warna = 'warning',
+        string $aksiLabel = 'Buka di Panel Admin'
+    ): void {
+        try {
+            $kode = $this->kode_booking ?? $this->kode;
+            $admins = User::where('role', 'admin')->where('status', 'aktif')->get();
+
+            foreach ($admins as $admin) {
+                $admin->notify(new AktivitasReservasiNotification(
+                    judul: $judul,
+                    pesan: $pesan,
+                    url: $url,
+                    kategori: $kategori,
+                    ikon: $ikon,
+                    warna: $warna,
+                    aksiLabel: $aksiLabel,
+                    reservasiId: $this->id,
+                    kodeBooking: $kode,
+                ));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Gagal kirim notifikasi admin: ' . $e->getMessage());
+        }
+    }
+
     public static function batalkanKedaluwarsa(): void
     {
-        self::where('status', 'Menunggu pembayaran')
+        $kedaluwarsa = self::with(['user', 'studio'])
+            ->where('status', 'Menunggu pembayaran')
             ->where('created_at', '<=', Carbon::now()->subMinutes(5))
-            ->update(['status' => 'Dibatalkan']);
+            ->get();
+
+        foreach ($kedaluwarsa as $reservasi) {
+            $reservasi->update(['status' => 'Dibatalkan']);
+            $kode = $reservasi->kode_booking ?? $reservasi->kode;
+            $namaStudio = $reservasi->studio->nama ?? $reservasi->studio->nama_studio ?? 'Studio Musik';
+            $reservasi->kirimNotifikasiPelanggan(
+                judul: 'Reservasi Kedaluwarsa',
+                pesan: "Batas waktu pembayaran 5 menit untuk {$namaStudio} (#{$kode}) telah habis, pesanan dibatalkan otomatis.",
+                kategori: 'dibatalkan',
+                ikon: 'bi-clock-history',
+                warna: 'danger',
+                aksiLabel: 'Lihat riwayat reservasi'
+            );
+        }
     }
 
     public function selesaikanDanNotifikasi(): void

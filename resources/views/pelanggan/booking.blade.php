@@ -4,168 +4,71 @@
 
 @push('styles')
 <style>
-    .luxury-panel {
-        background: linear-gradient(160deg, #1a1d24 0%, #12141a 55%, #0d0f13 100%);
-        border: 1px solid rgba(255, 193, 7, 0.22);
-        border-radius: 1.25rem;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-        color: #f8f9fa;
-        overflow: hidden;
+    .slot-grid-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 1rem;
     }
-    .luxury-header {
-        background: radial-gradient(circle at top right, rgba(255, 193, 7, 0.16) 0%, rgba(22, 24, 29, 0.9) 65%);
-        border-bottom: 1px solid rgba(255, 193, 7, 0.18);
-        padding: 1.4rem 1.75rem;
-    }
-    .luxury-label {
-        color: #cbd5e1;
+    .hour-chip {
+        border-radius: 8px;
+        padding: 0.5rem;
         font-size: 0.82rem;
         font-weight: 600;
-        letter-spacing: 0.3px;
-        margin-bottom: 0.45rem;
+        text-align: center;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        user-select: none;
     }
-    .luxury-input {
-        background-color: rgba(255, 255, 255, 0.05) !important;
-        border: 1px solid rgba(255, 255, 255, 0.14) !important;
-        color: #ffffff !important;
-        border-radius: 0.75rem;
-        padding: 0.72rem 1rem;
-        font-size: 0.94rem;
-        transition: all 0.2s ease;
-    }
-    .luxury-input:focus {
-        background-color: rgba(255, 255, 255, 0.08) !important;
-        border-color: #ffc107 !important;
-        box-shadow: 0 0 0 0.22rem rgba(255, 193, 7, 0.2) !important;
-        color: #ffffff !important;
-    }
-    .luxury-input::placeholder {
-        color: rgba(255, 255, 255, 0.35);
-    }
-    .luxury-input::-webkit-calendar-picker-indicator {
-        filter: invert(1) sepia(1) saturate(5) hue-rotate(10deg);
+    .hour-chip.available {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #1e293b;
         cursor: pointer;
     }
-    .luxury-readonly-box {
-        background: rgba(255, 193, 7, 0.08);
-        border: 1px solid rgba(255, 193, 7, 0.35);
-        color: #ffc107;
-        border-radius: 0.75rem;
-        padding: 0.72rem 1rem;
-        font-size: 0.94rem;
-        font-weight: 700;
+    .hour-chip.available:hover {
+        border-color: var(--app-accent);
+        background: var(--app-accent-soft);
+        color: var(--app-accent);
+    }
+    .hour-chip.selected {
+        background: var(--app-accent) !important;
+        border: 1px solid var(--app-accent) !important;
+        color: #ffffff !important;
+        cursor: pointer;
+    }
+    .hour-chip.booked {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        cursor: not-allowed;
+        opacity: 0.85;
+    }
+    .readonly-info-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #1e293b;
+        border-radius: 8px;
+        padding: 0.58rem 0.9rem;
+        font-size: 0.92rem;
+        font-weight: 600;
         display: flex;
         align-items: center;
         justify-content: space-between;
     }
-
-    /* Grid Slot Jam Interaktif */
-    .slot-grid-box {
-        background: rgba(0, 0, 0, 0.28);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 1rem;
-        padding: 1.15rem;
-    }
-    .hour-chip {
-        border-radius: 0.65rem;
-        padding: 0.55rem 0.5rem;
-        font-size: 0.82rem;
-        font-weight: 700;
-        text-align: center;
-        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
-        user-select: none;
-    }
-    .hour-chip.available {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        color: #e2e8f0;
-        cursor: pointer;
-    }
-    .hour-chip.available:hover {
-        border-color: #ffc107;
-        background: rgba(255, 193, 7, 0.12);
-        color: #ffc107;
-    }
-    .hour-chip.selected {
-        background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%) !important;
-        border: 1px solid #ffc107 !important;
-        color: #12141a !important;
-        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.35);
-        cursor: pointer;
-    }
-    .hour-chip.booked {
-        background: rgba(220, 53, 69, 0.14);
-        border: 1px solid rgba(220, 53, 69, 0.35);
-        color: #f87171;
-        cursor: not-allowed;
-        opacity: 0.85;
-    }
-
-    /* Kartu Ringkasan Kanan */
     .summary-sticky {
         position: sticky;
         top: 1.5rem;
-    }
-    .studio-banner-fallback {
-        height: 190px;
-        background: radial-gradient(circle at 30% 20%, rgba(255, 193, 7, 0.25) 0%, #181b22 65%, #0e1015 100%);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        border-bottom: 1px solid rgba(255, 193, 7, 0.18);
     }
     .summary-line {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 0.65rem 0;
-        border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        padding: 0.55rem 0;
+        border-bottom: 1px dashed #e2e8f0;
         font-size: 0.9rem;
     }
     .summary-line:last-child {
         border-bottom: none;
-    }
-    .total-box-gold {
-        background: linear-gradient(135deg, rgba(255, 193, 7, 0.16) 0%, rgba(255, 193, 7, 0.05) 100%);
-        border: 1px solid rgba(255, 193, 7, 0.4);
-        border-radius: 0.9rem;
-        padding: 1rem 1.15rem;
-    }
-    .btn-gold-glow {
-        background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
-        border: none;
-        color: #12141a;
-        font-weight: 800;
-        letter-spacing: 0.3px;
-        padding: 0.85rem 1.75rem;
-        border-radius: 0.75rem;
-        box-shadow: 0 8px 25px rgba(255, 193, 7, 0.28);
-        transition: all 0.25s ease;
-    }
-    .btn-gold-glow:hover:not(:disabled) {
-        transform: translateY(-2px);
-        box-shadow: 0 12px 30px rgba(255, 193, 7, 0.45);
-        color: #090a0d;
-    }
-    .btn-gold-glow:disabled {
-        background: rgba(255, 255, 255, 0.12);
-        color: rgba(255, 255, 255, 0.45);
-        box-shadow: none;
-        cursor: not-allowed;
-    }
-    .btn-promo-gold {
-        background: rgba(255, 193, 7, 0.15);
-        border: 1px solid rgba(255, 193, 7, 0.45);
-        color: #ffc107;
-        font-weight: 700;
-        border-radius: 0 0.75rem 0.75rem 0;
-        padding: 0 1.25rem;
-        transition: all 0.2s ease;
-    }
-    .btn-promo-gold:hover {
-        background: #ffc107;
-        color: #12141a;
     }
 </style>
 @endpush
@@ -203,36 +106,30 @@
 @endif
 
 <div class="row g-4">
-    <!-- Kolom Kiri: Panel Gelap-Emas Form Reservasi -->
+    <!-- Kolom Kiri: Form Reservasi -->
     <div class="col-lg-8">
-        <div class="luxury-panel">
-            <div class="luxury-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="surface-card overflow-hidden">
+            <div class="p-4 border-bottom bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div>
-                    <span class="badge rounded-pill px-3 py-1 mb-2" style="background: rgba(255,193,7,0.16); color: #ffc107; border: 1px solid rgba(255,193,7,0.35);">
-                        <i class="bi bi-stars me-1"></i> RESERVASI STUDIO VIP
-                    </span>
-                    <h4 class="mb-0 fw-bold text-white">Atur Jadwal Latihan Anda</h4>
+                    <h4 class="mb-0 fw-bold text-dark">Atur Jadwal Latihan</h4>
+                    <p class="text-muted small mb-0">{{ $namaStudio }}</p>
                 </div>
-                <div class="text-end">
-                    <span class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 small" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);">
-                        <i class="bi bi-clock-history text-warning"></i>
-                        <span class="text-white-50">Operasional:</span>
-                        <strong class="text-white">09:00 – 22:00</strong>
-                    </span>
-                </div>
+                <span class="badge bg-white text-dark border px-3 py-2 small fw-medium">
+                    <i class="bi bi-clock me-1 text-secondary"></i> Operasional: 09:00 &ndash; 22:00
+                </span>
             </div>
 
-            <div class="p-4 p-md-4">
+            <div class="p-4">
                 <!-- Peta Ketersediaan Jam Visual -->
                 <div class="slot-grid-box mb-4">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <span class="small fw-bold text-white">
-                            <i class="bi bi-grid-3x3-gap-fill text-warning me-2"></i>
-                            Ketersediaan Jam — {{ \Carbon\Carbon::parse($tanggalAktif)->translatedFormat('d F Y') }}
+                        <span class="small fw-bold text-dark">
+                            <i class="bi bi-calendar3 me-1 text-secondary"></i>
+                            Ketersediaan Jam &mdash; {{ \Carbon\Carbon::parse($tanggalAktif)->translatedFormat('d F Y') }}
                         </span>
-                        <div class="d-flex align-items-center gap-3 small">
-                            <span class="text-white-50"><i class="bi bi-square-fill text-warning me-1"></i> Dipilih</span>
-                            <span class="text-white-50"><i class="bi bi-square-fill text-secondary opacity-50 me-1"></i> Kosong</span>
+                        <div class="d-flex align-items-center gap-3 small text-muted">
+                            <span><i class="bi bi-square-fill me-1" style="color: var(--app-accent);"></i> Dipilih</span>
+                            <span><i class="bi bi-square border me-1"></i> Kosong</span>
                             <span class="text-danger"><i class="bi bi-lock-fill me-1"></i> Terisi</span>
                         </div>
                     </div>
@@ -250,15 +147,14 @@
                             </div>
                         @endfor
                     </div>
-                    <div class="small text-white-50 mt-2" style="font-size: 0.76rem;">
-                        <i class="bi bi-hand-index-thumb text-warning me-1"></i> Klik satu jam untuk 1 jam sewa, atau klik jam berikutnya yang berurutan untuk menambah lama penyewaan.
+                    <div class="small text-muted mt-2" style="font-size: 0.78rem;">
+                        Klik jam yang tersedia untuk memilih waktu mulai, lalu klik jam berikutnya yang berurutan untuk menambah durasi.
                     </div>
                 </div>
 
                 <!-- Alert Bentrok Real-time -->
-                <div id="alertBentrokRealtime" class="alert border-0 rounded-3 d-none align-items-center gap-2 mb-4"
-                     style="background: rgba(220, 53, 69, 0.18); border: 1px solid rgba(220, 53, 69, 0.45) !important; color: #fecaca;">
-                    <i class="bi bi-shield-exclamation fs-5 text-danger"></i>
+                <div id="alertBentrokRealtime" class="alert alert-danger d-none align-items-center gap-2 mb-4">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
                     <div class="small" id="teksBentrokRealtime"></div>
                 </div>
 
@@ -269,11 +165,11 @@
 
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label for="tanggal" class="luxury-label">Tanggal Main</label>
+                            <label for="tanggal" class="form-label fw-semibold small text-dark">Tanggal Main</label>
                             <input type="date"
                                    name="tanggal"
                                    id="tanggal"
-                                   class="form-control luxury-input @error('tanggal') is-invalid @enderror"
+                                   class="form-control @error('tanggal') is-invalid @enderror"
                                    value="{{ $tanggalAktif }}"
                                    min="{{ now()->toDateString() }}"
                                    required>
@@ -283,43 +179,43 @@
                         </div>
 
                         <div class="col-md-4">
-                            <label class="luxury-label">Jam Mulai (Otomatis)</label>
-                            <div class="luxury-readonly-box">
+                            <label class="form-label fw-semibold small text-dark">Jam Mulai</label>
+                            <div class="readonly-info-box">
                                 <span id="displayJamMulai">09:00</span>
-                                <i class="bi bi-clock text-warning"></i>
+                                <i class="bi bi-clock text-secondary"></i>
                             </div>
                         </div>
 
                         <div class="col-md-4">
-                            <label class="luxury-label">Durasi Sewa (Otomatis)</label>
-                            <div class="luxury-readonly-box">
-                                <span id="displayDurasiOtomatis">1 Jam (09:00 – 10:00)</span>
-                                <i class="bi bi-hourglass-split text-warning"></i>
+                            <label class="form-label fw-semibold small text-dark">Durasi Sewa</label>
+                            <div class="readonly-info-box">
+                                <span id="displayDurasiOtomatis">1 Jam (09:00 &ndash; 10:00)</span>
+                                <i class="bi bi-hourglass-split text-secondary"></i>
                             </div>
                         </div>
 
                         <div class="col-12 mt-3">
                             <button type="button"
-                                    class="btn btn-link p-0 text-decoration-none small text-warning fw-semibold"
+                                    class="btn btn-link p-0 text-decoration-none small fw-semibold"
+                                    style="color: var(--app-accent);"
                                     data-bs-toggle="collapse"
                                     data-bs-target="#voucherCollapse"
                                     aria-expanded="{{ old('kode_promo') ? 'true' : 'false' }}"
                                     aria-controls="voucherCollapse">
-                                <i class="bi bi-ticket-perforated-fill me-1"></i>Punya kode voucher / promo?
+                                <i class="bi bi-ticket-perforated me-1"></i>Punya kode voucher / promo?
                             </button>
                             <div class="collapse {{ old('kode_promo') ? 'show' : '' }} mt-2" id="voucherCollapse">
-                                <label for="kode_promo" class="luxury-label">
+                                <label for="kode_promo" class="form-label fw-semibold small text-dark">
                                     Kode Voucher / Promo (Opsional)
                                 </label>
                                 <div class="input-group">
                                     <input type="text"
                                            name="kode_promo"
                                            id="kode_promo"
-                                           class="form-control luxury-input text-uppercase"
-                                           style="border-radius: 0.75rem 0 0 0.75rem;"
+                                           class="form-control text-uppercase"
                                            placeholder="Masukkan kode voucher"
                                            value="{{ old('kode_promo') }}">
-                                    <button type="button" id="btnCekPromo" class="btn btn-promo-gold">
+                                    <button type="button" id="btnCekPromo" class="btn btn-outline-brand">
                                         Gunakan Promo
                                     </button>
                                 </div>
@@ -328,11 +224,11 @@
                         </div>
 
                         <div class="col-12 mt-3">
-                            <label for="catatan" class="luxury-label">Catatan Tambahan (Opsional)</label>
+                            <label for="catatan" class="form-label fw-semibold small text-dark">Catatan Tambahan (Opsional)</label>
                             <textarea name="catatan"
                                       id="catatan"
                                       rows="3"
-                                      class="form-control luxury-input @error('catatan') is-invalid @enderror"
+                                      class="form-control @error('catatan') is-invalid @enderror"
                                       placeholder="Contoh: Request tambahan mic vocal, stand keyboard, atau setting amplifier...">{{ old('catatan') }}</textarea>
                             @error('catatan')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -340,13 +236,13 @@
                         </div>
                     </div>
 
-                    <hr class="my-4" style="border-color: rgba(255,255,255,0.1);">
+                    <hr class="my-4">
 
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <a href="{{ route('studio.detail', $studio) }}" class="btn btn-outline-light rounded-3 px-4 py-2" style="border-color: rgba(255,255,255,0.2);">
+                        <a href="{{ route('studio.detail', $studio) }}" class="btn btn-outline-secondary rounded-2 px-4 py-2">
                             <i class="bi bi-arrow-left me-1"></i> Kembali
                         </a>
-                        <button type="submit" id="btnSubmitBooking" class="btn btn-gold-glow">
+                        <button type="submit" id="btnSubmitBooking" class="btn btn-brand px-4 py-2">
                             <i class="bi bi-check2-circle me-1"></i> Konfirmasi Reservasi
                         </button>
                     </div>
@@ -355,70 +251,69 @@
         </div>
     </div>
 
-    <!-- Kolom Kanan: Kartu Ringkasan Biaya Dark-Gold -->
+    <!-- Kolom Kanan: Kartu Ringkasan Biaya -->
     <div class="col-lg-4">
-        <div class="luxury-panel summary-sticky">
-            <div class="position-relative">
+        <div class="surface-card summary-sticky overflow-hidden">
+            <div class="position-relative bg-light">
                 @if($fotoPath)
                     <img src="{{ asset('storage/' . $fotoPath) }}"
-                         class="w-100" style="height: 190px; object-fit: cover;" alt="{{ $namaStudio }}">
+                         class="w-100" style="height: 185px; object-fit: cover;" alt="{{ $namaStudio }}">
                 @else
-                    <div class="studio-banner-fallback px-3 text-center">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center mb-2"
-                             style="width: 54px; height: 54px; background: rgba(255,193,7,0.15); border: 1px solid rgba(255,193,7,0.4);">
-                            <i class="bi bi-music-note-beamed text-warning fs-4"></i>
+                    <div class="p-4 text-center border-bottom bg-light">
+                        <div class="d-inline-flex mb-2">
+                            @include('partials.brand-logo', ['size' => 64])
                         </div>
-                        <div class="fw-bold text-warning">{{ $namaStudio }}</div>
-                        <small class="text-white-50">Studio Musik Positif</small>
+                        <div class="fw-bold text-dark">{{ $namaStudio }}</div>
+                        <small class="text-muted">Studio Musik Positif</small>
                     </div>
                 @endif
 
-                <span class="badge bg-dark bg-opacity-75 text-warning position-absolute bottom-0 start-0 m-3 px-3 py-2 rounded-pill border border-warning border-opacity-25">
-                    <i class="bi bi-people-fill me-1"></i> Kapasitas {{ $studio->kapasitas }} Orang
+                <span class="badge bg-white text-dark border position-absolute bottom-0 start-0 m-3 px-3 py-2">
+                    <i class="bi bi-people me-1"></i> Kapasitas {{ $studio->kapasitas }} Orang
                 </span>
             </div>
 
             <div class="p-4">
-                <h5 class="fw-bold text-white mb-1">{{ $namaStudio }}</h5>
-                <p class="text-white-50 small mb-3">Ringkasan rincian biaya sesi latihan</p>
+                <h5 class="fw-bold text-dark mb-1">{{ $namaStudio }}</h5>
+                <p class="text-muted small mb-3">Ringkasan biaya sesi latihan</p>
 
                 <div class="mb-3">
                     <div class="summary-line">
-                        <span class="text-white-50">Tanggal</span>
-                        <span class="fw-semibold text-white" id="labelTanggal">{{ \Carbon\Carbon::parse($tanggalAktif)->format('d M Y') }}</span>
+                        <span class="text-muted">Tanggal</span>
+                        <span class="fw-semibold text-dark" id="labelTanggal">{{ \Carbon\Carbon::parse($tanggalAktif)->format('d M Y') }}</span>
                     </div>
                     <div class="summary-line">
-                        <span class="text-white-50">Waktu Sesi</span>
-                        <span class="fw-bold text-warning" id="labelWaktu">09:00 - 10:00</span>
+                        <span class="text-muted">Waktu Sesi</span>
+                        <span class="fw-semibold" style="color: var(--app-accent);" id="labelWaktu">09:00 - 10:00</span>
                     </div>
                     <div class="summary-line">
-                        <span class="text-white-50">Tarif per Jam</span>
-                        <span class="fw-semibold text-white">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
+                        <span class="text-muted">Tarif per Jam</span>
+                        <span class="fw-semibold text-dark">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
                     </div>
                     <div class="summary-line">
-                        <span class="text-white-50">Durasi Sewa</span>
-                        <span class="fw-semibold text-white" id="labelDurasi">1 Jam</span>
+                        <span class="text-muted">Durasi Sewa</span>
+                        <span class="fw-semibold text-dark" id="labelDurasi">1 Jam</span>
                     </div>
                     <div class="summary-line">
-                        <span class="text-white-50">Subtotal</span>
-                        <span class="fw-semibold text-white" id="labelSubtotal">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
+                        <span class="text-muted">Subtotal</span>
+                        <span class="fw-semibold text-dark" id="labelSubtotal">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
                     </div>
                     <div class="summary-line d-none" id="summaryDiskonRow">
-                        <span class="text-white-50">Diskon Promo</span>
+                        <span class="text-muted">Diskon Promo</span>
                         <span class="fw-bold text-success" id="labelDiskon">- Rp 0</span>
                     </div>
                 </div>
 
-                <div class="total-box-gold mb-3 d-flex justify-content-between align-items-center">
+                <div class="p-3 rounded-3 bg-light border mb-3 d-flex justify-content-between align-items-center">
                     <div>
-                        <div class="small text-white-50">Total Pembayaran</div>
-                        <div class="fw-bold text-white" style="font-size: 0.78rem;">Sudah termasuk fasilitas studio</div>
+                        <div class="small text-muted">Total Pembayaran</div>
+                        <div class="text-muted" style="font-size: 0.76rem;">Termasuk fasilitas studio</div>
                     </div>
-                    <span class="fs-4 fw-bold text-warning" id="labelTotal">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
+                    <span class="fs-4 fw-bold" style="color: var(--app-accent);" id="labelTotal">Rp {{ number_format($studio->harga_per_jam, 0, ',', '.') }}</span>
                 </div>
 
-                <div class="small text-white-50 d-flex align-items-start gap-2 p-2 rounded-3" style="background: rgba(255,255,255,0.03);">
-                    <i class="bi bi-shield-check text-warning fs-5"></i>
+                <div class="small text-muted d-flex align-items-start gap-2 p-2 rounded-2 bg-light border">
+                    <i class="bi bi-info-circle text-secondary mt-1"></i>
                     <span>Selesaikan pembayaran dalam <strong>5 menit</strong> setelah konfirmasi agar jadwal tidak terlepas otomatis.</span>
                 </div>
             </div>
