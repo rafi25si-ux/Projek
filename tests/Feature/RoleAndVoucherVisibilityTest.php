@@ -324,6 +324,8 @@ class RoleAndVoucherVisibilityTest extends TestCase
             ->assertSee('background-color: #ffffff; border: 1.5px solid #94a3b8', false)
             ->assertSee('height: 36px', false)
             ->assertSee('Sari Musisi')
+            ->assertSee('Pelanggan')
+            ->assertDontSee('sidebar-profile-card')
             ->assertDontSee('bi-music-note-beamed')
             ->assertDontSee('#ffc107');
 

@@ -307,14 +307,6 @@
                         </a>
                     </div>
                 @else
-                    <div class="sidebar-profile-card d-flex align-items-center justify-content-between mb-2">
-                        <div class="text-truncate">
-                            <div class="small fw-semibold text-white text-truncate">
-                                <i class="bi bi-person-circle me-1 opacity-75"></i> {{ auth()->user()->name }}
-                            </div>
-                            <small class="text-secondary text-capitalize" style="font-size: 0.74rem;">{{ auth()->user()->role }}</small>
-                        </div>
-                    </div>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="btn btn-outline-light btn-sm w-100 rounded-2 opacity-75">
@@ -373,6 +365,7 @@
                           style="background-color: #ffffff; border: 1.5px solid #94a3b8; color: #1e293b; height: 36px; padding: 0 14px; font-size: 0.84rem; font-weight: 600; border-radius: 8px;">
                         <i class="bi bi-person-circle" style="color: #2a6168;"></i>
                         <span>{{ auth()->user()->name }}</span>
+                        <span class="text-secondary fw-medium" style="font-size: 0.76rem;">&bull; Pelanggan</span>
                     </span>
                 </div>
             </div>
