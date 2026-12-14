@@ -14,70 +14,74 @@
     </span>
 </div>
 
-<!-- Kartu Statistik -->
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
-        <a href="{{ route('admin.studio.index') }}" class="text-decoration-none">
-            <div class="card admin-card h-100">
-                <div class="card-body p-4 d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small fw-medium">Total Studio</div>
-                        <h3 class="fw-bold text-dark mt-1 mb-0">{{ $totalStudio }}</h3>
-                    </div>
-                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: var(--app-accent-soft); color: var(--app-accent);">
-                        <i class="bi bi-speaker fs-5"></i>
-                    </div>
+<!-- Ringkasan Statistik Terpadu (Selaras Prototipe Proposal 3.5.1) -->
+<div class="admin-card overflow-hidden mb-4">
+    <div class="row g-0">
+        <!-- 1. Total Studio -->
+        <div class="col-sm-6 col-xl-3 border-end border-bottom border-xl-bottom-0">
+            <a href="{{ route('admin.studio.index') }}" class="d-block p-4 text-decoration-none h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-uppercase text-muted fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">
+                        Total Studio
+                    </span>
+                    <span class="small text-secondary">Kelola &rarr;</span>
                 </div>
-            </div>
-        </a>
-    </div>
+                <div class="fs-2 fw-bold text-dark lh-sm my-1">{{ $totalStudio }}</div>
+                <div class="text-muted" style="font-size: 0.8rem;">Ruang latihan terdaftar</div>
+            </a>
+        </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <a href="{{ route('admin.users.index') }}" class="text-decoration-none">
-            <div class="card admin-card h-100">
-                <div class="card-body p-4 d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small fw-medium">Total Pelanggan</div>
-                        <h3 class="fw-bold text-dark mt-1 mb-0">{{ $totalPelanggan }}</h3>
-                    </div>
-                    <div class="rounded-3 d-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success" style="width: 44px; height: 44px;">
-                        <i class="bi bi-people fs-5"></i>
-                    </div>
+        <!-- 2. Total Pelanggan -->
+        <div class="col-sm-6 col-xl-3 border-xl-end border-bottom border-xl-bottom-0">
+            <a href="{{ route('admin.users.index') }}" class="d-block p-4 text-decoration-none h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-uppercase text-muted fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">
+                        Total Pelanggan
+                    </span>
+                    <span class="small text-secondary">Lihat &rarr;</span>
                 </div>
-            </div>
-        </a>
-    </div>
+                <div class="fs-2 fw-bold text-dark lh-sm my-1">{{ $totalPelanggan }}</div>
+                <div class="text-muted" style="font-size: 0.8rem;">Akun pelanggan aktif</div>
+            </a>
+        </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <a href="{{ route('admin.pembayaran.index', ['status' => 'Menunggu verifikasi']) }}" class="text-decoration-none">
-            <div class="card admin-card h-100">
-                <div class="card-body p-4 d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small fw-medium">Perlu Verifikasi</div>
-                        <h3 class="fw-bold mt-1 mb-0 text-warning">{{ $perluVerifikasi }}</h3>
-                    </div>
-                    <div class="rounded-3 d-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning" style="width: 44px; height: 44px;">
-                        <i class="bi bi-credit-card fs-5"></i>
-                    </div>
+        <!-- 3. Perlu Verifikasi -->
+        <div class="col-sm-6 col-xl-3 border-end {{ $perluVerifikasi > 0 ? 'bg-warning-subtle' : '' }}">
+            <a href="{{ route('admin.pembayaran.index', ['status' => 'Menunggu verifikasi']) }}" class="d-block p-4 text-decoration-none h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-uppercase text-muted fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">
+                        Perlu Verifikasi
+                    </span>
+                    <span class="small fw-semibold {{ $perluVerifikasi > 0 ? 'text-warning-emphasis' : 'text-secondary' }}">
+                        Periksa &rarr;
+                    </span>
                 </div>
-            </div>
-        </a>
-    </div>
+                <div class="fs-2 fw-bold lh-sm my-1 {{ $perluVerifikasi > 0 ? 'text-warning-emphasis' : 'text-dark' }}">
+                    {{ $perluVerifikasi }}
+                </div>
+                <div class="text-muted" style="font-size: 0.8rem;">
+                    {{ $perluVerifikasi > 0 ? 'Menunggu cek bukti transfer' : 'Semua bukti sudah diperiksa' }}
+                </div>
+            </a>
+        </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <a href="{{ route('admin.reservasi.index') }}" class="text-decoration-none">
-            <div class="card admin-card h-100">
-                <div class="card-body p-4 d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small fw-medium">Total Pendapatan</div>
-                        <h4 class="fw-bold mt-1 mb-0" style="color: var(--app-accent);">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</h4>
-                    </div>
-                    <div class="rounded-3 d-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info" style="width: 44px; height: 44px;">
-                        <i class="bi bi-wallet2 fs-5"></i>
-                    </div>
+        <!-- 4. Total Pendapatan -->
+        <div class="col-sm-6 col-xl-3" style="background-color: #e8fffbab;">
+            <a href="{{ route('admin.reservasi.index') }}" class="d-block p-4 text-decoration-none h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-uppercase text-muted fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">
+                        Total Pendapatan
+                    </span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle fw-normal">
+                        Terverifikasi
+                    </span>
                 </div>
-            </div>
-        </a>
+                <div class="fs-3 fw-bold lh-sm my-1" style="color: #000000;">
+                    Rp {{ number_format($totalPendapatan, 0, ',', '.') }}
+                </div>
+                <div class="text-muted" style="font-size: 0.8rem;">Dari pembayaran disetujui</div>
+            </a>
+        </div>
     </div>
 </div>
 

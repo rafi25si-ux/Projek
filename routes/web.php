@@ -41,10 +41,13 @@ Route::get('/beranda', function () {
     if (auth()->check() && auth()->user()->role === 'admin') {
         return redirect()->route('admin.dashboard');
     }
-    return app(HomeController::class)->index();
+    return app(HomeController::class)->index(request());
 })->name('home');
 
-Route::get('/katalog', [HomeController::class, 'katalog'])->name('katalog');
+Route::get('/katalog', function () {
+    return redirect()->route('home', request()->query());
+})->name('katalog');
+
 Route::get('/studio/{studio}', [HomeController::class, 'detail'])->name('studio.detail');
 
 // Autentikasi

@@ -253,13 +253,8 @@
         </div>
         <ul class="nav flex-column mb-auto">
             <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
+                <a class="nav-link {{ request()->routeIs('home') || request()->routeIs('katalog') || request()->routeIs('studio.detail') ? 'active' : '' }}" href="{{ route('home') }}">
                     <i class="bi bi-house-door"></i> Beranda
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('katalog') || request()->routeIs('studio.detail') ? 'active' : '' }}" href="{{ route('katalog') }}">
-                    <i class="bi bi-grid"></i> Katalog Studio
                 </a>
             </li>
 

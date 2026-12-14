@@ -4,92 +4,114 @@ namespace App\Http\Controllers;
 
 use App\Models\Reservasi;
 use App\Models\Studio;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        if (auth()->check() && auth()->user()->role === 'admin') {
-            return redirect()->route('admin.dashboard');
+        Reservasi::batalkanKedaluwarsa();
+        if (method_exists(Reservasi::class, 'selesaikanOtomatisYangHabis')) {
+            Reservasi::selesaikanOtomatisYangHabis();
         }
 
-        $studios = Studio::with(['fotos', 'fasilitas', 'ulasans'])
-            ->latest()
-            ->take(6)
-            ->get();
+        $semuaStudio = Studio::where('status', 'aktif')->orderBy('nama')->get();
 
-        return view('public.home', compact('studios'));
-    }
+        $query = Studio::with(['fotos', 'fasilitas'])
+            ->withAvg('ulasans', 'rating')
+            ->withCount('ulasans')
+            ->where('status', 'aktif');
 
-    public function katalog(Request $request)
-    {
-        if (auth()->check() && auth()->user()->role === 'admin') {
-            return redirect()->route('admin.dashboard');
+        if ($request->filled('studio_id')) {
+            $query->where('id', $request->studio_id);
         }
-        $daftarStudio = Studio::orderBy('nama')->get();
-        $query = Studio::with(['fotos', 'fasilitas', 'ulasans']);
 
-        // 1. Pencarian Pintar (Nama Studio, Deskripsi, atau Fasilitas/Alat)
-        if ($request->filled('cari')) {
-            $keyword = trim($request->cari);
-            $query->where(function ($q) use ($keyword) {
-                $q->where('nama', 'like', '%' . $keyword . '%')
-                  ->orWhere('deskripsi', 'like', '%' . $keyword . '%')
-                  ->orWhereHas('fasilitas', function ($qf) use ($keyword) {
-                      $qf->where('nama_fasilitas', 'like', '%' . $keyword . '%');
-                  });
+        // 1 Pencarian Menyeluruh (Nama Studio, Deskripsi, Fasilitas, Kapasitas, Harga)
+        $keyword = trim((string) ($request->q ?? $request->cari ?? ''));
+        if ($keyword !== '') {
+            $angka = preg_replace('/[^0-9]/', '', $keyword);
+
+            $query->where(function ($sub) use ($keyword, $angka) {
+                $sub->where('nama', 'like', '%' . $keyword . '%')
+                    ->orWhere('deskripsi', 'like', '%' . $keyword . '%')
+                    ->orWhereHas('fasilitas', function ($fas) use ($keyword) {
+                        $fas->where('nama', 'like', '%' . $keyword . '%');
+                    });
+
+                if ($angka !== '' && is_numeric($angka)) {
+                    $nilai = (int) $angka;
+                    if ($nilai <= 50) {
+                        $sub->orWhere('kapasitas', '>=', $nilai);
+                    } else {
+                        $sub->orWhere('harga_per_jam', '<=', $nilai);
+                    }
+                }
             });
         }
 
-        // 2. Filter Kapasitas Berdasarkan Skala Band
-        if ($request->filled('kapasitas')) {
-            match ($request->kapasitas) {
-                'kecil'  => $query->where('kapasitas', '<=', 4),
-                'sedang' => $query->whereBetween('kapasitas', [5, 7]),
-                'besar'  => $query->where('kapasitas', '>=', 8),
-                default  => is_numeric($request->kapasitas)
-                    ? $query->where('kapasitas', '>=', (int) $request->kapasitas)
-                    : null,
-            };
+        $studios = $query->paginate(6)->withQueryString();
+
+        // Data widget jadwal hari ini
+        $studioUtama = $semuaStudio->first();
+        $hariIni = Carbon::today()->toDateString();
+        $jamTerisiHariIni = [];
+
+        if ($studioUtama) {
+            $reservasiHariIni = Reservasi::where('studio_id', $studioUtama->id)
+                ->whereDate('tanggal', $hariIni)
+                ->whereIn('status', ['Menunggu pembayaran', 'Menunggu verifikasi', 'Dikonfirmasi', 'Selesai'])
+                ->get();
+
+            foreach ($reservasiHariIni as $res) {
+                $mulai = (int) substr($res->jam_mulai, 0, 2);
+                $selesai = (int) substr($res->jam_selesai, 0, 2);
+                for ($h = $mulai; $h < $selesai; $h++) {
+                    $jamTerisiHariIni[] = sprintf('%02d:00', $h);
+                }
+            }
         }
 
-        // 3. Filter Budget / Tarif per Jam
-        if ($request->filled('harga_max')) {
-            $query->where('harga_per_jam', '<=', (int) $request->harga_max);
-        }
-
-        $studios = $query->orderBy('nama')->paginate(6)->withQueryString();
-
-        return view('public.katalog', compact('studios', 'daftarStudio'));
+        return view('public.home', compact('studios', 'semuaStudio', 'studioUtama', 'jamTerisiHariIni'));
     }
+
     public function detail(Request $request, Studio $studio)
     {
-        if (auth()->check() && auth()->user()->role === 'admin') {
-            return redirect()->route('admin.dashboard');
+        Reservasi::batalkanKedaluwarsa();
+        if (method_exists(Reservasi::class, 'selesaikanOtomatisYangHabis')) {
+            Reservasi::selesaikanOtomatisYangHabis();
         }
 
         $studio->load(['fotos', 'fasilitas', 'ulasans.user']);
+        $rataRating = round($studio->ulasans->avg('rating') ?? 0, 1);
+        $totalUlasan = $studio->ulasans->count();
 
-        $tanggal = $request->input('tanggal', now()->toDateString());
+        $tanggal = $request->filled('tanggal')
+            ? Carbon::parse($request->tanggal)->toDateString()
+            : Carbon::today()->toDateString();
 
+        $jamTerisi = [];
         $jadwalTerisi = Reservasi::where('studio_id', $studio->id)
             ->whereDate('tanggal', $tanggal)
-            ->whereNotIn('status', ['Dibatalkan'])
+            ->whereIn('status', ['Menunggu pembayaran', 'Menunggu verifikasi', 'Dikonfirmasi', 'Selesai'])
             ->orderBy('jam_mulai')
             ->get();
 
-        $reservasiSiapUlas = null;
-        if (Auth::check() && Auth::user()->role === 'pelanggan') {
-            $reservasiSiapUlas = Reservasi::where('user_id', Auth::id())
-                ->where('studio_id', $studio->id)
-                ->whereIn('status', ['Dikonfirmasi', 'Selesai'])
-                ->doesntHave('ulasan')
-                ->latest()
-                ->first();
+        foreach ($jadwalTerisi as $res) {
+            $mulai = (int) substr($res->jam_mulai, 0, 2);
+            $selesai = (int) substr($res->jam_selesai, 0, 2);
+            for ($h = $mulai; $h < $selesai; $h++) {
+                $jamTerisi[] = sprintf('%02d:00', $h);
+            }
         }
 
-        return view('public.detail', compact('studio', 'jadwalTerisi', 'tanggal', 'reservasiSiapUlas'));
+        return view('public.detail', compact(
+            'studio',
+            'rataRating',
+            'totalUlasan',
+            'tanggal',
+            'jamTerisi',
+            'jadwalTerisi'
+        ));
     }
 }
