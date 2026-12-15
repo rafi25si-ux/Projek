@@ -38,6 +38,10 @@ class FasilitasController extends Controller
 
     public function destroy(Fasilitas $fasilita)
     {
+        if ($fasilita->studios()->exists()) {
+            return back()->with('error', 'Fasilitas tidak dapat dihapus karena masih digunakan oleh studio.');
+        }
+
         $fasilita->delete();
         return back()->with('success', 'Fasilitas berhasil dihapus.');
     }

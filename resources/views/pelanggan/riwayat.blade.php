@@ -12,12 +12,25 @@
         <h3 class="fw-bold mb-1 text-dark">Riwayat Reservasi Saya</h3>
         <p class="text-muted small mb-0">Pantau status pesanan, unggah bukti pembayaran, dan cetak invoice.</p>
     </div>
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex align-items-center flex-wrap gap-2">
         @if($adaProsesAktif)
             <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2">
                 <span class="spinner-grow spinner-grow-sm me-1" role="status"></span> Pembaruan status aktif
             </span>
         @endif
+        <form action="{{ route('riwayat') }}" method="GET" class="d-flex align-items-center gap-2">
+            <select name="status" class="form-select form-select-sm" style="min-width: 190px;" onchange="this.form.submit()">
+                <option value="">Semua Status</option>
+                @foreach(['Menunggu pembayaran', 'Menunggu verifikasi', 'Dikonfirmasi', 'Selesai', 'Dibatalkan'] as $st)
+                    <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ $st }}</option>
+                @endforeach
+            </select>
+            @if(request()->filled('status'))
+                <a href="{{ route('riwayat') }}" class="btn btn-sm btn-outline-secondary" title="Reset Filter">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            @endif
+        </form>
         <a href="{{ route('katalog') }}" class="btn btn-brand px-3 py-2">
             <i class="bi bi-plus-lg me-1"></i> Booking Baru
         </a>

@@ -14,7 +14,7 @@
     </span>
 </div>
 
-<!-- Ringkasan Statistik Ulasan Terpadu -->
+<!-- Ringkasan Statistik Ulasan -->
 <div class="admin-card overflow-hidden mb-4">
     <div class="row g-0">
         <!-- 1. Total Ulasan -->
@@ -31,7 +31,7 @@
             <div class="text-uppercase text-muted fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.04em;">
                 Rating Keseluruhan
             </div>
-            <div class="fs-2 fw-bold lh-sm my-1" style="color: var(--app-accent);">
+            <div class="fs-2 fw-bold text-dark lh-sm my-1">
                 {{ number_format($rataRataRating, 1) }} <span class="fs-6 fw-normal text-muted">/ 5.0</span>
             </div>
             <div class="text-muted" style="font-size: 0.8rem;">Skor rata-rata semua studio</div>
@@ -42,16 +42,16 @@
             <div class="text-uppercase text-muted fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.04em;">
                 Bintang 5 (Sangat Puas)
             </div>
-            <div class="fs-2 fw-bold text-success lh-sm my-1">{{ $bintangLima }}</div>
+            <div class="fs-2 fw-bold text-dark lh-sm my-1">{{ $bintangLima }}</div>
             <div class="text-muted" style="font-size: 0.8rem;">Penilaian sempurna</div>
         </div>
 
         <!-- 4. Rating <= 3 (Evaluasi) -->
-        <div class="col-6 col-xl-3 p-4 {{ $ratingEvaluasi > 0 ? 'bg-danger-subtle' : '' }}">
+        <div class="col-6 col-xl-3 p-4">
             <div class="text-uppercase text-muted fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.04em;">
                 Rating &le; 3 (Evaluasi)
             </div>
-            <div class="fs-2 fw-bold lh-sm my-1 {{ $ratingEvaluasi > 0 ? 'text-danger' : 'text-dark' }}">
+            <div class="fs-2 fw-bold text-dark lh-sm my-1">
                 {{ $ratingEvaluasi }}
             </div>
             <div class="text-muted" style="font-size: 0.8rem;">

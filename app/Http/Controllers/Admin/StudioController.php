@@ -108,6 +108,15 @@ class StudioController extends Controller
 
     public function destroy(Studio $studio)
     {
+        $adaReservasiAktif = $studio->reservasis()
+            ->whereIn('status', ['Menunggu pembayaran', 'Menunggu verifikasi', 'Dikonfirmasi'])
+            ->exists();
+
+        if ($adaReservasiAktif) {
+            return redirect()->route('admin.studio.index')
+                ->with('error', 'Studio tidak dapat dihapus karena masih memiliki reservasi aktif.');
+        }
+
         foreach ($studio->fotos as $foto) {
             Storage::disk('public')->delete($foto->path);
         }

@@ -74,22 +74,20 @@
 <div class="card surface-card mb-4">
     <div class="card-body p-4">
         <form id="formFilterStudio" action="{{ route('katalog') }}" method="GET" class="row g-3 align-items-end">
-            <!-- 1. Studio yang Disarankan -->
+            <!-- 1. Pencarian Nama Studio -->
             <div class="col-md-4">
-                <label class="form-label fw-semibold small text-dark">
-                    {{ $adaFilterStudio ? 'Studio yang Disarankan (' . $studioDisarankan->count() . ')' : 'Pilih Studio' }}
+                <label for="inputCariStudio" class="form-label fw-semibold small text-dark">
+                    Cari Nama Studio
                 </label>
-                <select name="cari" id="selectStudioDisarankan" class="form-select auto-submit-filter {{ $adaFilterStudio ? 'border-primary fw-semibold' : '' }}">
-                    <option value="">
-                        {{ $adaFilterStudio ? 'Semua rekomendasi (' . $studioDisarankan->count() . ' studio)' : 'Semua studio' }}
-                    </option>
-                    <?php foreach($studioDisarankan as $item): ?>
-                        <?php $namaItem = $item->nama ?? $item->nama_studio; ?>
-                        <option value="{{ $namaItem }}" {{ request('cari') == $namaItem ? 'selected' : '' }}>
-                            {{ $namaItem }}
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text"
+                           name="cari"
+                           id="inputCariStudio"
+                           class="form-control"
+                           placeholder="Cari nama studio..."
+                           value="{{ request('cari') }}">
+                </div>
             </div>
 
             <!-- 2. Jumlah Personal -->
@@ -263,13 +261,13 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.auto-submit-filter').forEach(function (select) {
         select.addEventListener('change', function () {
             if (select.id === 'filterKapasitas') {
-                const selectStudio = document.getElementById('selectStudioDisarankan');
+                const inputCari = document.getElementById('inputCariStudio');
                 const selectTarif = document.getElementById('filterTarif');
-                if (selectStudio) selectStudio.value = '';
+                if (inputCari) inputCari.value = '';
                 if (selectTarif) selectTarif.value = '';
             } else if (select.id === 'filterTarif') {
-                const selectStudio = document.getElementById('selectStudioDisarankan');
-                if (selectStudio) selectStudio.value = '';
+                const inputCari = document.getElementById('inputCariStudio');
+                if (inputCari) inputCari.value = '';
             }
             form.submit();
         });

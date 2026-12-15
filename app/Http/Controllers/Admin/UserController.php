@@ -4,15 +4,25 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::withCount('reservasis')
-            ->where('role', 'pelanggan')
-            ->latest()
-            ->paginate(15);
+        $query = User::withCount('reservasis')
+            ->where('role', 'pelanggan');
+
+        if ($request->filled('cari')) {
+            $keyword = '%' . trim($request->cari) . '%';
+            $query->where(function ($q) use ($keyword) {
+                $q->where('name', 'like', $keyword)
+                  ->orWhere('email', 'like', $keyword)
+                  ->orWhere('no_hp', 'like', $keyword);
+            });
+        }
+
+        $users = $query->latest()->paginate(15)->withQueryString();
 
         return view('admin.users.index', compact('users'));
     }

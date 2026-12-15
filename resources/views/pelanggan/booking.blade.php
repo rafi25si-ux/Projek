@@ -8,7 +8,12 @@
         background: #f8fafc;
         border: 1px solid #e2e8f0;
         border-radius: 10px;
-        padding: 1rem;
+        padding: 1rem 1.1rem;
+    }
+    .slot-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+        gap: 0.5rem;
     }
     .hour-chip {
         border-radius: 8px;
@@ -43,12 +48,20 @@
         cursor: not-allowed;
         opacity: 0.85;
     }
+    .hour-chip.past {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #94a3b8;
+        cursor: not-allowed;
+        opacity: 0.85;
+    }
     .readonly-info-box {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
         color: #1e293b;
         border-radius: 8px;
-        padding: 0.58rem 0.9rem;
+        height: 38px;
+        padding: 0.375rem 0.75rem;
         font-size: 0.92rem;
         font-weight: 600;
         display: flex;
@@ -79,6 +92,8 @@
     $fotoUtama = $studio->fotos->firstWhere('is_utama', true) ?? $studio->fotos->first();
     $fotoPath = $fotoUtama ? ($fotoUtama->path_foto ?? $fotoUtama->path) : null;
     $tanggalAktif = old('tanggal', $tanggal ?? request('tanggal', now()->toDateString()));
+    $isHariIni = $tanggalAktif === now()->toDateString();
+    $nowMenit = ($isHariIni ? ((now()->hour * 60) + now()->minute) : -1);
 
     $bookedSlotsJson = ($jadwalTerisi ?? collect())->map(function ($item) {
         return [
@@ -127,28 +142,34 @@
                             <i class="bi bi-calendar3 me-1 text-secondary"></i>
                             Ketersediaan Jam &mdash; {{ \Carbon\Carbon::parse($tanggalAktif)->translatedFormat('d F Y') }}
                         </span>
-                        <div class="d-flex align-items-center gap-3 small text-muted">
+                        <div class="d-flex align-items-center flex-wrap gap-3 small text-muted">
                             <span><i class="bi bi-square-fill me-1" style="color: var(--app-accent);"></i> Dipilih</span>
                             <span><i class="bi bi-square border me-1"></i> Kosong</span>
                             <span class="text-danger"><i class="bi bi-lock-fill me-1"></i> Terisi</span>
+                            @if($isHariIni)
+                                <span class="text-secondary"><i class="bi bi-clock-history me-1"></i> Lewat</span>
+                            @endif
                         </div>
                     </div>
 
-                    <div class="row g-2" id="visualSlotGrid">
+                    <div class="slot-grid" id="visualSlotGrid">
                         @for($hour = 9; $hour <= 21; $hour++)
                             @php
                                 $jamStr = str_pad($hour, 2, '0', STR_PAD_LEFT) . ':00';
                             @endphp
-                            <div class="col-4 col-sm-3 col-md-2">
-                                <div class="hour-chip available" data-hour="{{ $jamStr }}" onclick="pilihJamDariGrid('{{ $jamStr }}')">
-                                    <div>{{ $jamStr }}</div>
-                                    <div class="slot-sublabel" style="font-size: 0.68rem; font-weight: 500; opacity: 0.8;">Tersedia</div>
-                                </div>
+                            <div class="hour-chip available" data-hour="{{ $jamStr }}" onclick="pilihJamDariGrid('{{ $jamStr }}')">
+                                <div>{{ $jamStr }}</div>
+                                <div class="slot-sublabel" style="font-size: 0.68rem; font-weight: 500; opacity: 0.8;">Tersedia</div>
                             </div>
                         @endfor
                     </div>
-                    <div class="small text-muted mt-2" style="font-size: 0.78rem;">
-                        Klik jam yang tersedia untuk memilih waktu mulai, lalu klik jam berikutnya yang berurutan untuk menambah durasi.
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2 pt-1">
+                        <span class="small text-muted" style="font-size: 0.78rem;">
+                            Klik slot jam di atas untuk memilih jadwal otomatis, atau klik lagi jam terpilih untuk membatalkan.
+                        </span>
+                        <button type="button" id="btnResetJam" onclick="clearJamSelection()" class="btn btn-link btn-sm p-0 text-decoration-none text-danger small d-none">
+                            <i class="bi bi-x-circle me-1"></i>Batalkan Pilihan Jam
+                        </button>
                     </div>
                 </div>
 
@@ -161,6 +182,7 @@
                 <form action="{{ route('booking.store', $studio) }}" method="POST" id="formBooking">
                     @csrf
                     <input type="hidden" name="jam_mulai" id="jam_mulai" value="{{ old('jam_mulai', '09:00') }}">
+                    <input type="hidden" name="jam_selesai" id="jam_selesai" value="{{ old('jam_selesai', '10:00') }}">
                     <input type="hidden" name="durasi_jam" id="durasi_jam" value="{{ old('durasi_jam', 1) }}">
 
                     <div class="row g-3">
@@ -187,9 +209,9 @@
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold small text-dark">Durasi Sewa</label>
+                            <label class="form-label fw-semibold small text-dark">Jam Selesai &amp; Durasi</label>
                             <div class="readonly-info-box">
-                                <span id="displayDurasiOtomatis">1 Jam (09:00 &ndash; 10:00)</span>
+                                <span id="displayJamSelesai">10:00 (1 Jam)</span>
                                 <i class="bi bi-hourglass-split text-secondary"></i>
                             </div>
                         </div>
@@ -254,28 +276,32 @@
     <!-- Kolom Kanan: Kartu Ringkasan Biaya -->
     <div class="col-lg-4">
         <div class="surface-card summary-sticky overflow-hidden">
-            <div class="position-relative bg-light">
-                @if($fotoPath)
+            @if($fotoPath)
+                <div class="position-relative bg-light">
                     <img src="{{ asset('storage/' . $fotoPath) }}"
                          class="w-100" style="height: 185px; object-fit: cover;" alt="{{ $namaStudio }}">
-                @else
-                    <div class="p-4 text-center border-bottom bg-light">
-                        <div class="d-inline-flex mb-2">
-                            @include('partials.brand-logo', ['size' => 64])
-                        </div>
-                        <div class="fw-bold text-dark">{{ $namaStudio }}</div>
-                        <small class="text-muted">Studio Musik Positif</small>
+                    <span class="badge bg-white text-dark border position-absolute bottom-0 start-0 m-3 px-3 py-2">
+                        <i class="bi bi-people me-1"></i> Kapasitas {{ $studio->kapasitas }} Orang
+                    </span>
+                </div>
+            @else
+                <div class="p-4 text-center border-bottom bg-light">
+                    <div class="d-inline-flex mb-2">
+                        @include('partials.brand-logo', ['size' => 56])
                     </div>
-                @endif
-
-                <span class="badge bg-white text-dark border position-absolute bottom-0 start-0 m-3 px-3 py-2">
-                    <i class="bi bi-people me-1"></i> Kapasitas {{ $studio->kapasitas }} Orang
-                </span>
-            </div>
+                    <div class="fw-bold text-dark fs-6">{{ $namaStudio }}</div>
+                    <div class="text-muted small mb-2">Studio Musik Positif</div>
+                    <span class="badge bg-white text-dark border px-3 py-2 fw-medium">
+                        <i class="bi bi-people me-1"></i> Kapasitas {{ $studio->kapasitas }} Orang
+                    </span>
+                </div>
+            @endif
 
             <div class="p-4">
-                <h5 class="fw-bold text-dark mb-1">{{ $namaStudio }}</h5>
-                <p class="text-muted small mb-3">Ringkasan biaya sesi latihan</p>
+                @if($fotoPath)
+                    <h5 class="fw-bold text-dark mb-1">{{ $namaStudio }}</h5>
+                @endif
+                <p class="text-muted small mb-3 {{ $fotoPath ? '' : 'fw-semibold text-dark' }}">Ringkasan biaya sesi latihan</p>
 
                 <div class="mb-3">
                     <div class="summary-line">
@@ -326,7 +352,10 @@
 <script>
     const hargaPerJam = {{ (int) $studio->harga_per_jam }};
     const bookedSlots = @json($bookedSlotsJson);
+    const jamBukaMenit = 9 * 60;
     const jamTutupMenit = 22 * 60;
+    const isHariIni = {{ $isHariIni ? 'true' : 'false' }};
+    const nowMenit = {{ $nowMenit }};
     let diskonAktif = 0;
 
     function formatRupiah(angka) {
@@ -344,6 +373,11 @@
         return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
 
+    function isHourPast(hourStr) {
+        if (!isHariIni) return false;
+        return timeToMinutes(hourStr) <= nowMenit;
+    }
+
     function isHourBooked(hourStr) {
         const startMin = timeToMinutes(hourStr);
         const endMin = startMin + 60;
@@ -357,14 +391,36 @@
         return null;
     }
 
+    function isHourUnavailable(hourStr) {
+        return isHourPast(hourStr) || Boolean(isHourBooked(hourStr));
+    }
+
+    function rangeConflictMessage(startMin, endMin) {
+        if (isHariIni && startMin <= nowMenit) {
+            return 'Jam mulai pada tanggal hari ini sudah terlewat. Silakan pilih jam yang masih akan datang.';
+        }
+        if (endMin <= startMin || startMin < jamBukaMenit || endMin > jamTutupMenit) {
+            return 'Rentang jam harus berada dalam jam operasional studio (09:00 – 22:00).';
+        }
+        for (const slot of bookedSlots) {
+            const bookedStart = timeToMinutes(slot.mulai);
+            const bookedEnd = timeToMinutes(slot.selesai);
+            if (startMin < bookedEnd && endMin > bookedStart) {
+                return `Jadwal bentrok dengan pesanan lain pada pukul ${slot.mulai} – ${slot.selesai}.`;
+            }
+        }
+        return null;
+    }
+
     function getMaxDurasiTersedia(jamMulaiStr) {
         const startMin = timeToMinutes(jamMulaiStr);
         let maxJam = 0;
 
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < 13; i++) {
             const cekStart = startMin + (i * 60);
             const cekEnd = cekStart + 60;
             if (cekEnd > jamTutupMenit) break;
+            if (isHariIni && cekStart <= nowMenit) break;
 
             let tabrakan = false;
             for (const slot of bookedSlots) {
@@ -381,11 +437,33 @@
         return maxJam;
     }
 
+    function setRangeSelection(jamMulaiVal, jamSelesaiVal) {
+        const inputMulai = document.getElementById('jam_mulai');
+        const inputSelesai = document.getElementById('jam_selesai');
+        const inputDurasi = document.getElementById('durasi_jam');
+
+        inputMulai.value = jamMulaiVal || '';
+        inputSelesai.value = jamSelesaiVal || '';
+
+        if (jamMulaiVal && jamSelesaiVal) {
+            const durasi = Math.max(1, Math.round((timeToMinutes(jamSelesaiVal) - timeToMinutes(jamMulaiVal)) / 60));
+            inputDurasi.value = durasi;
+        } else {
+            inputDurasi.value = 0;
+        }
+    }
+
+    function clearJamSelection() {
+        setRangeSelection('', '');
+        hitungTotal();
+    }
+
     function renderGridSlots() {
-        const jamMulaiVal = document.getElementById('jam_mulai').value || '09:00';
-        const durasi = parseInt(document.getElementById('durasi_jam').value) || 1;
-        const selStart = timeToMinutes(jamMulaiVal);
-        const selEnd = selStart + (durasi * 60);
+        const jamMulaiVal = document.getElementById('jam_mulai').value;
+        const durasi = parseInt(document.getElementById('durasi_jam').value) || 0;
+        const hasSelection = Boolean(jamMulaiVal && durasi > 0);
+        const selStart = hasSelection ? timeToMinutes(jamMulaiVal) : -1;
+        const selEnd = hasSelection ? selStart + (durasi * 60) : -1;
 
         document.querySelectorAll('.hour-chip').forEach(chip => {
             const hourStr = chip.dataset.hour;
@@ -393,13 +471,17 @@
             const hEnd = hStart + 60;
             const sublabel = chip.querySelector('.slot-sublabel');
             const bookedInfo = isHourBooked(hourStr);
+            const pastInfo = isHourPast(hourStr);
 
-            chip.classList.remove('booked', 'selected', 'available');
+            chip.classList.remove('booked', 'past', 'selected', 'available');
 
             if (bookedInfo) {
                 chip.classList.add('booked');
                 sublabel.innerText = 'Terisi';
-            } else if (hStart >= selStart && hEnd <= selEnd) {
+            } else if (pastInfo) {
+                chip.classList.add('past');
+                sublabel.innerText = 'Lewat';
+            } else if (hasSelection && hStart >= selStart && hEnd <= selEnd) {
                 chip.classList.add('selected');
                 sublabel.innerText = 'Dipilih';
             } else {
@@ -410,52 +492,111 @@
     }
 
     function pilihJamDariGrid(hourStr) {
-        if (isHourBooked(hourStr)) return;
+        if (isHourUnavailable(hourStr)) return;
 
-        const inputJam = document.getElementById('jam_mulai');
-        const inputDurasi = document.getElementById('durasi_jam');
-        const currentStart = timeToMinutes(inputJam.value || '09:00');
-        const currentDurasi = parseInt(inputDurasi.value) || 1;
-        const currentEnd = currentStart + (currentDurasi * 60);
+        const inputMulai = document.getElementById('jam_mulai');
+        const inputSelesai = document.getElementById('jam_selesai');
         const clickedMin = timeToMinutes(hourStr);
 
-        // Jika klik jam yang sudah terpilih: reset jadi 1 jam di titik klik tersebut
-        if (clickedMin >= currentStart && clickedMin < currentEnd) {
-            inputJam.value = hourStr;
-            inputDurasi.value = 1;
+        // Jika belum ada jam yang dipilih, langsung pilih slot yang diklik (1 jam)
+        if (!inputMulai.value || !inputSelesai.value) {
+            setRangeSelection(hourStr, minutesToTime(clickedMin + 60));
             hitungTotal();
             return;
         }
 
-        // Jika klik jam setelah jam mulai saat ini dan seluruh rentang di antaranya kosong, otomatis tambah durasinya
+        const currentStart = timeToMinutes(inputMulai.value);
+        const currentEnd = timeToMinutes(inputSelesai.value);
+        const durasiSaatIni = Math.round((currentEnd - currentStart) / 60);
+
+        // Jika klik slot yang sedang terpilih:
+        if (clickedMin >= currentStart && clickedMin < currentEnd) {
+            // Hanya 1 slot terpilih -> 1 klik pada jam yang sama langsung batalkan pilihan
+            if (durasiSaatIni <= 1) {
+                clearJamSelection();
+                return;
+            }
+            // Lebih dari 1 slot: klik slot terakhir mengurangi 1 jam, klik slot awal menggeser mulai +1 jam
+            if (clickedMin === currentEnd - 60) {
+                setRangeSelection(inputMulai.value, minutesToTime(clickedMin));
+                hitungTotal();
+                return;
+            }
+            if (clickedMin === currentStart) {
+                setRangeSelection(minutesToTime(currentStart + 60), inputSelesai.value);
+                hitungTotal();
+                return;
+            }
+            clearJamSelection();
+            return;
+        }
+
+        // Jika klik jam setelah jam mulai saat ini dan seluruh rentangnya kosong, perpanjang durasi
         if (clickedMin > currentStart) {
-            const selisihJam = Math.round((clickedMin - currentStart) / 60) + 1;
-            const maxBisa = getMaxDurasiTersedia(inputJam.value);
-            if (selisihJam <= maxBisa) {
-                inputDurasi.value = selisihJam;
+            const targetEndMin = clickedMin + 60;
+            if (!rangeConflictMessage(currentStart, targetEndMin)) {
+                setRangeSelection(inputMulai.value, minutesToTime(targetEndMin));
                 hitungTotal();
                 return;
             }
         }
 
-        // Klik jam baru di luar rentang: mulai dari jam tersebut dengan durasi 1 jam
-        inputJam.value = hourStr;
-        inputDurasi.value = 1;
+        // Klik jam baru di luar rentang: mulai dari jam tersebut (1 jam)
+        setRangeSelection(hourStr, minutesToTime(clickedMin + 60));
         hitungTotal();
     }
 
     function hitungTotal() {
-        const jamMulaiVal = document.getElementById('jam_mulai').value || '09:00';
-        const durasi = parseInt(document.getElementById('durasi_jam').value) || 1;
+        const inputMulai = document.getElementById('jam_mulai');
+        const inputSelesai = document.getElementById('jam_selesai');
+        const inputDurasi = document.getElementById('durasi_jam');
+        const btnResetJam = document.getElementById('btnResetJam');
+        const alertBox = document.getElementById('alertBentrokRealtime');
+        const alertTeks = document.getElementById('teksBentrokRealtime');
+        const btnSubmit = document.getElementById('btnSubmitBooking');
+        const anyFreeSlot = Array.from(document.querySelectorAll('.hour-chip')).some(c => !isHourUnavailable(c.dataset.hour));
+
+        if (!inputMulai.value || !inputSelesai.value) {
+            inputDurasi.value = 0;
+            document.getElementById('displayJamMulai').innerText = 'Belum dipilih';
+            document.getElementById('displayJamSelesai').innerText = 'Belum dipilih';
+            document.getElementById('labelWaktu').innerText = 'Belum dipilih';
+            document.getElementById('labelDurasi').innerText = '0 Jam';
+            document.getElementById('labelSubtotal').innerText = formatRupiah(0);
+            document.getElementById('labelDiskon').innerText = '- ' + formatRupiah(0);
+            document.getElementById('summaryDiskonRow').classList.add('d-none');
+            document.getElementById('labelTotal').innerText = formatRupiah(0);
+            if (btnResetJam) btnResetJam.classList.add('d-none');
+
+            renderGridSlots();
+
+            if (!anyFreeSlot) {
+                alertBox.classList.remove('d-none');
+                alertBox.classList.add('d-flex');
+                alertTeks.innerText = 'Semua jam operasional pada tanggal ini sudah terlewati atau penuh terisi. Silakan pilih tanggal lain.';
+                btnSubmit.disabled = true;
+                btnSubmit.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Jadwal Tidak Tersedia';
+            } else {
+                alertBox.classList.add('d-none');
+                alertBox.classList.remove('d-flex');
+                btnSubmit.disabled = true;
+                btnSubmit.innerHTML = '<i class="bi bi-clock me-1"></i> Pilih Jam Terlebih Dahulu';
+            }
+            return;
+        }
+
+        const jamMulaiVal = inputMulai.value;
+        const jamSelesaiStr = inputSelesai.value;
         const startMin = timeToMinutes(jamMulaiVal);
-        const endMin = startMin + (durasi * 60);
-        const jamSelesaiStr = minutesToTime(endMin);
+        const endMin = timeToMinutes(jamSelesaiStr);
+        const durasi = Math.max(1, Math.round((endMin - startMin) / 60));
+        inputDurasi.value = durasi;
 
-        // Perbarui tampilan otomatis pada kotak Jam Mulai & Durasi Sewa
+        // Perbarui tampilan otomatis Jam Mulai, Jam Selesai & ringkasan kanan
         document.getElementById('displayJamMulai').innerText = jamMulaiVal;
-        document.getElementById('displayDurasiOtomatis').innerText = `${durasi} Jam (${jamMulaiVal} – ${jamSelesaiStr})`;
+        document.getElementById('displayJamSelesai').innerText = `${jamSelesaiStr} (${durasi} Jam)`;
+        if (btnResetJam) btnResetJam.classList.remove('d-none');
 
-        // Perbarui ringkasan biaya kanan
         const subtotal = hargaPerJam * durasi;
         const diskonFinal = Math.min(diskonAktif, subtotal);
         const total = subtotal - diskonFinal;
@@ -469,12 +610,24 @@
 
         renderGridSlots();
 
-        // Kunci tombol jika tidak ada jam kosong sama sekali
-        const btnSubmit = document.getElementById('btnSubmitBooking');
-        if (isHourBooked(jamMulaiVal)) {
+        // Validasi konflik & status tombol submit
+        const conflict = rangeConflictMessage(startMin, endMin);
+
+        if (!anyFreeSlot) {
+            alertBox.classList.remove('d-none');
+            alertBox.classList.add('d-flex');
+            alertTeks.innerText = 'Semua jam operasional pada tanggal ini sudah terlewati atau penuh terisi. Silakan pilih tanggal lain.';
             btnSubmit.disabled = true;
-            btnSubmit.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Jadwal Sudah Terisi';
+            btnSubmit.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Jadwal Tidak Tersedia';
+        } else if (conflict) {
+            alertBox.classList.remove('d-none');
+            alertBox.classList.add('d-flex');
+            alertTeks.innerText = conflict;
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Jadwal Bentrok';
         } else {
+            alertBox.classList.add('d-none');
+            alertBox.classList.remove('d-flex');
             btnSubmit.disabled = false;
             btnSubmit.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Konfirmasi Reservasi';
         }
@@ -488,9 +641,14 @@
 
     document.getElementById('btnCekPromo').addEventListener('click', function () {
         const kode = document.getElementById('kode_promo').value.trim();
-        const durasi = parseInt(document.getElementById('durasi_jam').value) || 1;
+        const durasi = parseInt(document.getElementById('durasi_jam').value) || 0;
         const subtotal = hargaPerJam * durasi;
         const feedback = document.getElementById('promoFeedback');
+
+        if (!durasi) {
+            feedback.innerHTML = '<span class="text-warning"><i class="bi bi-exclamation-circle me-1"></i>Pilih jam bermain terlebih dahulu sebelum mengecek promo.</span>';
+            return;
+        }
 
         if (!kode) {
             feedback.innerHTML = '<span class="text-warning"><i class="bi bi-exclamation-circle me-1"></i>Masukkan kode promo terlebih dahulu.</span>';
@@ -522,14 +680,22 @@
         });
     });
 
-    // Otomatis pilih jam pertama yang tersedia saat halaman dibuka
-    if (isHourBooked(document.getElementById('jam_mulai').value)) {
-        const firstFree = Array.from(document.querySelectorAll('.hour-chip')).find(c => !isHourBooked(c.dataset.hour));
+    // Inisialisasi: otomatis pilih jam pertama yang tersedia jika default tidak tersedia
+    const firstFree = Array.from(document.querySelectorAll('.hour-chip')).find(c => !isHourUnavailable(c.dataset.hour));
+    const inputMulaiInit = document.getElementById('jam_mulai');
+    const inputSelesaiInit = document.getElementById('jam_selesai');
+    if (isHourUnavailable(inputMulaiInit.value)) {
         if (firstFree) {
-            document.getElementById('jam_mulai').value = firstFree.dataset.hour;
+            const firstMin = timeToMinutes(firstFree.dataset.hour);
+            setRangeSelection(firstFree.dataset.hour, minutesToTime(firstMin + 60));
+        } else {
+            setRangeSelection('', '');
         }
+    } else if (inputMulaiInit.value && !inputSelesaiInit.value) {
+        const initMin = timeToMinutes(inputMulaiInit.value);
+        const initDur = parseInt(document.getElementById('durasi_jam').value) || 1;
+        setRangeSelection(inputMulaiInit.value, minutesToTime(initMin + (initDur * 60)));
     }
-    document.getElementById('durasi_jam').value = 1;
     hitungTotal();
 </script>
 @endpush

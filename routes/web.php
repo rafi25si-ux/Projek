@@ -45,10 +45,18 @@ Route::get('/beranda', function () {
 })->name('home');
 
 Route::get('/katalog', function () {
-    return redirect()->route('home', request()->query());
+    if (auth()->check() && auth()->user()->role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    }
+    return app(HomeController::class)->index(request());
 })->name('katalog');
 
-Route::get('/studio/{studio}', [HomeController::class, 'detail'])->name('studio.detail');
+Route::get('/studio/{studio}', function (\App\Models\Studio $studio) {
+    if (auth()->check() && auth()->user()->role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    }
+    return app(HomeController::class)->detail(request(), $studio);
+})->name('studio.detail');
 
 // Autentikasi
 Route::middleware('guest')->group(function () {

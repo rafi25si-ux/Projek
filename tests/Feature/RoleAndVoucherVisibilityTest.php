@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Fasilitas;
 use App\Models\Pembayaran;
 use App\Models\Promo;
 use App\Models\Reservasi;
@@ -394,5 +395,122 @@ class RoleAndVoucherVisibilityTest extends TestCase
         // 6. Mark all read works cleanly
         $this->actingAs($pelanggan)->post(route('notifikasi.baca_semua'))->assertRedirect();
         $this->assertSame(0, $pelanggan->unreadNotifications()->count());
+    }
+
+    public function test_booking_hour_selection_and_proposal_feature_alignment(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Proposal',
+            'email' => 'admin.proposal@test.com',
+            'password' => Hash::make('secret123'),
+            'no_hp' => '08111222333',
+            'role' => 'admin',
+            'status' => 'aktif',
+        ]);
+
+        $pelanggan = User::create([
+            'name' => 'Budi Gitaris',
+            'email' => 'budi@test.com',
+            'password' => Hash::make('secret123'),
+            'no_hp' => '08555666777',
+            'role' => 'pelanggan',
+            'status' => 'aktif',
+        ]);
+
+        $fasilitas = Fasilitas::create(['nama' => 'Drum Tama Imperialstar']);
+        $studio = $this->createStudio();
+        $studio->fasilitas()->attach($fasilitas->id);
+
+        // 1. Katalog / Beranda displays unified search bar (FR-02)
+        $this->get(route('katalog', ['q' => 'Studio A']))
+            ->assertOk()
+            ->assertSee('name="q"', false)
+            ->assertSee('Studio A - Reguler');
+
+        // 2. Booking page shows automatic Jam Mulai & Jam Selesai display without dropdowns, balanced grid, 1-click cancel, & accepts jam_selesai (FR-05)
+        $besok = now()->addDay()->toDateString();
+        $this->actingAs($pelanggan)->get(route('booking.create', $studio))
+            ->assertOk()
+            ->assertSee('id="displayJamMulai"', false)
+            ->assertSee('id="displayJamSelesai"', false)
+            ->assertDontSee('<select name="jam_mulai"', false)
+            ->assertDontSee('<select name="jam_selesai"', false)
+            ->assertSee('clearJamSelection()', false)
+            ->assertSee('class="slot-grid"', false);
+
+        $this->actingAs($pelanggan)->post(route('booking.store', $studio), [
+            'tanggal' => $besok,
+            'jam_mulai' => '14:00',
+            'jam_selesai' => '17:00',
+        ])->assertRedirect();
+
+        $resBesok = Reservasi::where('user_id', $pelanggan->id)->firstOrFail();
+        $this->assertSame(3, (int) $resBesok->durasi_jam);
+        $this->assertSame(150000, (int) $resBesok->total_bayar);
+
+        // 3. Riwayat status filter works (FR-09)
+        $this->actingAs($pelanggan)->get(route('riwayat', ['status' => 'Dikonfirmasi']))
+            ->assertOk()
+            ->assertSee('Anda belum memiliki riwayat reservasi studio.');
+        $this->actingAs($pelanggan)->get(route('riwayat', ['status' => 'Menunggu pembayaran']))
+            ->assertOk()
+            ->assertSee($resBesok->kode_booking)
+            ->assertDontSee('Anda belum memiliki riwayat reservasi studio.');
+
+        // 4. H-1 cancellation rule (FR-10)
+        $resBesok->update(['status' => 'Dikonfirmasi']);
+        $this->actingAs($pelanggan)->post(route('riwayat.batal', $resBesok))
+            ->assertSessionHas('success');
+        $this->assertSame('Dibatalkan', $resBesok->fresh()->status);
+
+        $resHariIni = Reservasi::create([
+            'kode' => 'SMP-TODAY-0001',
+            'kode_booking' => 'SMP-TODAY-0001',
+            'user_id' => $pelanggan->id,
+            'studio_id' => $studio->id,
+            'tanggal' => now()->toDateString(),
+            'jam_mulai' => '20:00:00',
+            'jam_selesai' => '21:00:00',
+            'durasi_jam' => 1,
+            'subtotal' => 50000,
+            'diskon' => 0,
+            'total_harga' => 50000,
+            'total_bayar' => 50000,
+            'status' => 'Dikonfirmasi',
+        ]);
+
+        $this->actingAs($pelanggan)->post(route('riwayat.batal', $resHariIni))
+            ->assertSessionHas('error');
+        $this->assertSame('Dikonfirmasi', $resHariIni->fresh()->status);
+
+        // 5. Studio & Fasilitas delete protection (FR-14, FR-15)
+        $this->actingAs($admin)->delete(route('admin.studio.destroy', $studio))
+            ->assertSessionHas('error');
+        $this->assertDatabaseHas('studios', ['id' => $studio->id]);
+
+        $this->actingAs($admin)->delete(route('admin.fasilitas.destroy', $fasilitas))
+            ->assertSessionHas('error');
+        $this->assertDatabaseHas('fasilitas', ['id' => $fasilitas->id]);
+
+        // 6. Admin customer search & promo Ubah modal (FR-16, FR-19)
+        Promo::create([
+            'kode' => 'AKUSTIK20',
+            'tipe_potongan' => 'persen',
+            'potongan' => 20,
+            'berlaku_mulai' => now()->subDay()->toDateString(),
+            'berlaku_sampai' => now()->addDays(7)->toDateString(),
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.promo.index'))
+            ->assertOk()
+            ->assertSee('Ubah Kode Promo');
+
+        $this->actingAs($admin)->get(route('admin.users.index', ['cari' => '08555666777']))
+            ->assertOk()
+            ->assertSee('Budi Gitaris');
+
+        $this->actingAs($admin)->get(route('admin.users.index', ['cari' => 'tidakada']))
+            ->assertOk()
+            ->assertSee('Pelanggan yang dicari tidak ditemukan.');
     }
 }

@@ -111,7 +111,7 @@
                 <input type="text"
                        id="inputCariStudio"
                        name="q"
-                       value="{{ request('q') }}"
+                       value="{{ request('q') ?? request('cari') }}"
                        class="form-control py-2"
                        placeholder="Cari studio, fasilitas (drum/gitar/AC), kapasitas, atau tarif...">
 

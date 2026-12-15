@@ -98,14 +98,30 @@ class ReservasiController extends Controller
         $validated = $request->validate([
             'tanggal' => ['required', 'date', 'after_or_equal:today'],
             'jam_mulai' => ['required'],
-            'durasi_jam' => ['required', 'integer', 'min:1', 'max:12'],
+            'jam_selesai' => ['nullable', 'string'],
+            'durasi_jam' => ['nullable', 'integer', 'min:1', 'max:13'],
             'kode_promo' => ['nullable', 'string'],
             'catatan' => ['nullable', 'string', 'max:500'],
         ]);
 
         $jamMulai = Carbon::parse($validated['tanggal'] . ' ' . $validated['jam_mulai']);
-        $durasi = (int) $validated['durasi_jam'];
-        $jamSelesai = $jamMulai->copy()->addHours($durasi);
+        if (!empty($validated['jam_selesai'])) {
+            $jamSelesai = Carbon::parse($validated['tanggal'] . ' ' . $validated['jam_selesai']);
+            $durasi = (int) $jamMulai->diffInHours($jamSelesai, false);
+        } else {
+            $durasi = (int) ($validated['durasi_jam'] ?? 1);
+            $jamSelesai = $jamMulai->copy()->addHours($durasi);
+        }
+
+        if ($durasi < 1 || $durasi > 13) {
+            return back()->withInput()->with('error', 'Durasi sewa harus minimal 1 jam dan jam selesai harus setelah jam mulai.');
+        }
+
+        $buka = Carbon::parse($validated['tanggal'] . ' 09:00');
+        $tutup = Carbon::parse($validated['tanggal'] . ' 22:00');
+        if ($jamMulai->lt($buka) || $jamSelesai->gt($tutup)) {
+            return back()->withInput()->with('error', 'Jadwal harus berada di dalam jam operasional studio (09:00 - 22:00).');
+        }
 
         if ($jamMulai->lt(now())) {
             return back()->withInput()->with('error', 'Jam mulai sudah terlewat. Silakan pilih jam yang akan datang.');
@@ -186,7 +202,7 @@ class ReservasiController extends Controller
             ->with('success', 'Reservasi berhasil dibuat! Silakan lakukan pembayaran dalam 5 menit dan unggah bukti transfer.');
     }
 
-    public function riwayat()
+    public function riwayat(Request $request)
     {
         if (method_exists(Reservasi::class, 'batalkanKedaluwarsa')) {
             Reservasi::batalkanKedaluwarsa();
@@ -195,10 +211,14 @@ class ReservasiController extends Controller
             Reservasi::selesaikanOtomatisYangHabis();
         }
 
-        $reservasis = Reservasi::with(['studio.fotos', 'pembayaran', 'ulasan'])
-            ->where('user_id', Auth::id())
-            ->latest()
-            ->paginate(10);
+        $query = Reservasi::with(['studio.fotos', 'pembayaran', 'ulasan'])
+            ->where('user_id', Auth::id());
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $reservasis = $query->latest()->paginate(10)->withQueryString();
 
         return view('pelanggan.riwayat', compact('reservasis'));
     }
@@ -291,8 +311,13 @@ class ReservasiController extends Controller
     {
         abort_if($reservasi->user_id !== Auth::id(), 403);
 
-        if (!in_array($reservasi->status, ['Menunggu pembayaran', 'Menunggu verifikasi'])) {
+        if (in_array($reservasi->status, ['Selesai', 'Dibatalkan'])) {
             return back()->with('error', 'Reservasi tidak dapat dibatalkan.');
+        }
+
+        $bolehH1 = now()->startOfDay()->lt(Carbon::parse($reservasi->tanggal)->startOfDay());
+        if ($reservasi->status !== 'Menunggu pembayaran' && !$bolehH1) {
+            return back()->with('error', 'Pembatalan hanya dapat dilakukan paling lambat H-1 sebelum tanggal sesi.');
         }
 
         $reservasi->update(['status' => 'Dibatalkan']);

@@ -41,17 +41,25 @@
         </a>
         <h3 class="fw-bold mt-1 mb-0 text-dark">Detail Reservasi <span style="color: var(--app-accent);">#{{ $kodeBooking }}</span></h3>
     </div>
+        $bolehBatalH1 = now()->startOfDay()->lt(\Carbon\Carbon::parse($reservasi->tanggal)->startOfDay());
+        $bisaDibatalkan = $reservasi->status === 'Menunggu pembayaran'
+            || (in_array($reservasi->status, ['Menunggu verifikasi', 'Dikonfirmasi']) && $bolehBatalH1);
+    @endphp
     <div class="d-flex gap-2">
         @if(in_array($reservasi->status, ['Dikonfirmasi', 'Selesai']))
             <a href="{{ route('riwayat.invoice', $reservasi) }}" target="_blank" class="btn btn-brand">
                 <i class="bi bi-printer me-1"></i> Cetak Invoice
             </a>
         @endif
-        @if(in_array($reservasi->status, ['Menunggu pembayaran', 'Menunggu verifikasi']))
+        @if($bisaDibatalkan)
             <form action="{{ route('riwayat.batal', $reservasi) }}" method="POST" onsubmit="return confirm('Yakin ingin membatalkan reservasi ini?')">
                 @csrf
                 <button type="submit" class="btn btn-outline-danger rounded-2 px-3">Batalkan Pesanan</button>
             </form>
+        @elseif(in_array($reservasi->status, ['Menunggu verifikasi', 'Dikonfirmasi']))
+            <button type="button" class="btn btn-outline-secondary rounded-2 px-3" disabled title="Pembatalan hanya dapat dilakukan paling lambat H-1 sebelum tanggal sesi">
+                Batas Batal H-1 Lewat
+            </button>
         @endif
     </div>
 </div>

@@ -83,7 +83,13 @@
                                 <td>
                                     <span class="badge rounded-pill px-3 py-2 {{ $aktif ? 'bg-success' : 'bg-secondary' }}">{{ $aktif ? 'Aktif' : 'Nonaktif / Expired' }}</span>
                                 </td>
-                                <td class="text-end pe-4">
+                                <td class="text-end pe-4 text-nowrap">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary rounded-3 me-1"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editPromoModal{{ $promo->id }}">
+                                        Ubah
+                                    </button>
                                     <form action="{{ route('admin.promo.destroy', $promo) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus kode promo ini?')">
                                         @csrf
                                         @method('DELETE')
@@ -91,6 +97,52 @@
                                     </form>
                                 </td>
                             </tr>
+                            <!-- Modal Edit Promo -->
+                            <div class="modal fade" id="editPromoModal{{ $promo->id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow">
+                                        <form action="{{ route('admin.promo.update', $promo) }}" method="POST">
+                                            @csrf
+                                            @method('PUT')
+                                            <div class="modal-header border-bottom">
+                                                <h5 class="modal-title fw-bold">Ubah Kode Promo</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold small">Kode Promo</label>
+                                                    <input type="text" name="kode" class="form-control text-uppercase" value="{{ $promo->kode }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold small">Tipe Potongan</label>
+                                                    <select name="tipe_potongan" class="form-select" required>
+                                                        <option value="nominal" {{ $promo->tipe_potongan === 'nominal' ? 'selected' : '' }}>Nominal (Rp)</option>
+                                                        <option value="persen" {{ $promo->tipe_potongan === 'persen' ? 'selected' : '' }}>Persentase (%)</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold small">Nilai Potongan</label>
+                                                    <input type="number" name="potongan" class="form-control" min="1" value="{{ $promo->potongan }}" required>
+                                                </div>
+                                                <div class="row g-2">
+                                                    <div class="col-6">
+                                                        <label class="form-label fw-semibold small">Berlaku Mulai</label>
+                                                        <input type="date" name="berlaku_mulai" class="form-control" value="{{ \Carbon\Carbon::parse($promo->berlaku_mulai)->toDateString() }}" required>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <label class="form-label fw-semibold small">Berlaku Sampai</label>
+                                                        <input type="date" name="berlaku_sampai" class="form-control" value="{{ \Carbon\Carbon::parse($promo->berlaku_sampai)->toDateString() }}" required>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer border-top">
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                                                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
                         @empty
                             <tr>
                                 <td colspan="5" class="text-center py-5 text-muted">Belum ada kode promo.</td>
