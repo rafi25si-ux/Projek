@@ -16,15 +16,22 @@ class PromoController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $request->merge([
+            'kode' => strtoupper(trim((string) $request->input('kode', ''))),
+        ]);
+
+        $rules = [
             'kode' => ['required', 'string', 'max:50', 'unique:promos,kode'],
             'tipe_potongan' => ['required', 'in:persen,nominal'],
             'potongan' => ['required', 'numeric', 'min:1'],
             'berlaku_mulai' => ['required', 'date'],
             'berlaku_sampai' => ['required', 'date', 'after_or_equal:berlaku_mulai'],
-        ]);
+        ];
+        if ($request->input('tipe_potongan') === 'persen') {
+            $rules['potongan'][] = 'max:100';
+        }
 
-        $validated['kode'] = strtoupper(trim($validated['kode']));
+        $validated = $request->validate($rules);
         Promo::create($validated);
 
         return back()->with('success', 'Kode promo berhasil dibuat.');
@@ -32,15 +39,22 @@ class PromoController extends Controller
 
     public function update(Request $request, Promo $promo)
     {
-        $validated = $request->validate([
+        $request->merge([
+            'kode' => strtoupper(trim((string) $request->input('kode', ''))),
+        ]);
+
+        $rules = [
             'kode' => ['required', 'string', 'max:50', 'unique:promos,kode,' . $promo->id],
             'tipe_potongan' => ['required', 'in:persen,nominal'],
             'potongan' => ['required', 'numeric', 'min:1'],
             'berlaku_mulai' => ['required', 'date'],
             'berlaku_sampai' => ['required', 'date', 'after_or_equal:berlaku_mulai'],
-        ]);
+        ];
+        if ($request->input('tipe_potongan') === 'persen') {
+            $rules['potongan'][] = 'max:100';
+        }
 
-        $validated['kode'] = strtoupper(trim($validated['kode']));
+        $validated = $request->validate($rules);
         $promo->update($validated);
 
         return back()->with('success', 'Kode promo berhasil diperbarui.');

@@ -27,6 +27,15 @@ class HomeController extends Controller
             $query->where('id', $request->studio_id);
         }
 
+        if ($request->filled('kategori')) {
+            match ($request->kategori) {
+                'kecil' => $query->where('kapasitas', '<=', 4),
+                'sedang' => $query->whereBetween('kapasitas', [5, 8]),
+                'besar' => $query->where('kapasitas', '>=', 9),
+                default => null,
+            };
+        }
+
         // 1 Pencarian Menyeluruh (Nama Studio, Deskripsi, Fasilitas, Kapasitas, Harga)
         $keyword = trim((string) ($request->q ?? $request->cari ?? ''));
         if ($keyword !== '') {
@@ -105,13 +114,24 @@ class HomeController extends Controller
             }
         }
 
+        $reservasiSiapUlas = null;
+        if (auth()->check() && auth()->user()->role === 'pelanggan') {
+            $reservasiSiapUlas = Reservasi::where('user_id', auth()->id())
+                ->where('studio_id', $studio->id)
+                ->where('status', 'Selesai')
+                ->doesntHave('ulasan')
+                ->latest()
+                ->first();
+        }
+
         return view('public.detail', compact(
             'studio',
             'rataRating',
             'totalUlasan',
             'tanggal',
             'jamTerisi',
-            'jadwalTerisi'
+            'jadwalTerisi',
+            'reservasiSiapUlas'
         ));
     }
 }

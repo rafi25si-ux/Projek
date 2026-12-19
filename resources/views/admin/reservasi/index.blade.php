@@ -42,6 +42,8 @@
 @endpush
 
 @section('content')
+@include('admin.partials.operasional-tabs')
+
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <div>
         <h4 class="fw-bold mb-1">Data Seluruh Reservasi</h4>
@@ -125,10 +127,20 @@
                         <td>
                             <div class="fw-semibold text-dark">{{ $res->studio->nama ?? '-' }}</div>
                             <div class="small text-muted">
-                                <i class="bi bi-calendar3 me-1 text-warning"></i>{{ \Carbon\Carbon::parse($res->tanggal)->format('d M Y') }}
+                                <i class="bi bi-calendar3 me-1 text-secondary"></i>{{ \Carbon\Carbon::parse($res->tanggal)->format('d M Y') }}
                                 <span class="mx-1">•</span>
                                 {{ substr($res->jam_mulai, 0, 5) }}–{{ substr($res->jam_selesai, 0, 5) }} ({{ $res->durasi_jam }} jam)
                             </div>
+                            @if($res->layanans && $res->layanans->isNotEmpty())
+                                <div class="small text-secondary mt-1">
+                                    <i class="bi bi-sliders me-1"></i>Add-On: {{ $res->layanans->pluck('nama_layanan')->implode(', ') }}
+                                </div>
+                            @endif
+                            @if(($res->reschedule_count ?? 0) > 0)
+                                <span class="badge bg-info-subtle text-info border border-info-subtle mt-1" style="font-size: 0.68rem;">
+                                    Reschedule {{ $res->reschedule_count }}x
+                                </span>
+                            @endif
                         </td>
                         <td>
                             <span class="fw-bold text-dark">

@@ -4,6 +4,8 @@
 @section('page_title', 'Kode Promo')
 
 @section('content')
+@include('admin.partials.studio-tabs')
+
 <div class="mb-4">
     <h3 class="fw-bold mb-1">Kelola Kode Promo</h3>
     <p class="text-muted mb-0">Buat dan atur masa berlaku voucher diskon untuk pelanggan.</p>

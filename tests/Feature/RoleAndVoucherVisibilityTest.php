@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Fasilitas;
+use App\Models\LayananTambahan;
 use App\Models\Pembayaran;
 use App\Models\Promo;
 use App\Models\Reservasi;
@@ -162,23 +163,29 @@ class RoleAndVoucherVisibilityTest extends TestCase
         // Pelanggan pages
         $this->actingAs($pelanggan)->get(route('home'))->assertOk();
         $this->actingAs($pelanggan)->get(route('katalog'))->assertOk();
+        $this->actingAs($pelanggan)->get(route('jadwal.index'))->assertOk();
         $this->actingAs($pelanggan)->get(route('studio.detail', $studio))->assertOk();
         $this->actingAs($pelanggan)->get(route('booking.create', $studio))->assertOk();
         $this->actingAs($pelanggan)->get(route('riwayat'))->assertOk();
         $this->actingAs($pelanggan)->get(route('favorit.index'))->assertOk();
         $this->actingAs($pelanggan)->get(route('ulasan.index'))->assertOk()->assertSee('Ulasan & Rating');
+        $this->actingAs($pelanggan)->get(route('profil.edit'))->assertOk();
 
         // Admin pages
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.jadwal.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.studio.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.studio.create'))->assertOk();
         $this->actingAs($admin)->get(route('admin.studio.edit', $studio))->assertOk();
         $this->actingAs($admin)->get(route('admin.fasilitas.index'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.layanan.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.promo.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.reservasi.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.pembayaran.index'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.laporan.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.users.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.ulasan.index'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.profil.edit'))->assertOk();
     }
 
     public function test_pelanggan_can_submit_review_and_rating_and_it_integrates_into_admin_panel(): void
@@ -512,5 +519,271 @@ class RoleAndVoucherVisibilityTest extends TestCase
         $this->actingAs($admin)->get(route('admin.users.index', ['cari' => 'tidakada']))
             ->assertOk()
             ->assertSee('Pelanggan yang dicari tidak ditemukan.');
+    }
+
+    public function test_full_end_to_end_integration_ui_enhancements_and_studio_status_guard(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Integrasi',
+            'email' => 'admin.int@test.com',
+            'password' => Hash::make('secret123'),
+            'no_hp' => '08111222334',
+            'role' => 'admin',
+            'status' => 'aktif',
+        ]);
+
+        $pelanggan = User::create([
+            'name' => 'Citra Vokalis',
+            'email' => 'citra@test.com',
+            'password' => Hash::make('secret123'),
+            'no_hp' => '08555666778',
+            'role' => 'pelanggan',
+            'status' => 'aktif',
+        ]);
+
+        $studio = $this->createStudio();
+
+        // 1. Acoustic backdrop, topbar z-index above hero, clean hero without hero-eq/highlight boxes, & button ripple CSS present
+        $this->actingAs($pelanggan)->get(route('home'))
+            ->assertOk()
+            ->assertSee('btn-ripple-wave', false)
+            ->assertSee('z-index: 1025', false)
+            ->assertDontSee('hero-eq')
+            ->assertDontSee('hero-highlight-chip')
+            ->assertDontSee('#ffc107');
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('btn-ripple-wave', false)
+            ->assertSee('z-index: 1025', false)
+            ->assertDontSee('#e8fffbab')
+            ->assertDontSee('#ffc107');
+
+        // 2. Favorite toggle & list integration
+        $this->actingAs($pelanggan)->post(route('favorit.toggle', $studio))->assertSessionHas('success');
+        $this->actingAs($pelanggan)->get(route('favorit.index'))->assertOk()->assertSee($studio->nama);
+
+        // 3. Confirmed & finished session integrates into studio detail review form ($reservasiSiapUlas) and invoice
+        $reservasi = Reservasi::create([
+            'kode' => 'SMP-INT-0001',
+            'kode_booking' => 'SMP-INT-0001',
+            'user_id' => $pelanggan->id,
+            'studio_id' => $studio->id,
+            'tanggal' => now()->subDay()->toDateString(),
+            'jam_mulai' => '10:00:00',
+            'jam_selesai' => '12:00:00',
+            'durasi_jam' => 2,
+            'subtotal' => 100000,
+            'diskon' => 0,
+            'total_harga' => 100000,
+            'total_bayar' => 100000,
+            'status' => 'Selesai',
+        ]);
+
+        $this->actingAs($pelanggan)->get(route('studio.detail', $studio))
+            ->assertOk()
+            ->assertSee('Tambah Ulasan &amp; Rating Anda', false)
+            ->assertSee('SMP-INT-0001');
+
+        $this->actingAs($pelanggan)->get(route('riwayat.invoice', $reservasi))
+            ->assertOk()
+            ->assertSee('SMP-INT-0001')
+            ->assertSee('brand-emblem')
+            ->assertDontSee('table-warning');
+
+        $this->actingAs($pelanggan)->getJson(route('riwayat.cek-status', $reservasi))
+            ->assertOk()
+            ->assertJson(['status' => 'Selesai']);
+
+        // 4. Promo duplicate check with lowercase normalization
+        Promo::create([
+            'kode' => 'POSITIF10',
+            'tipe_potongan' => 'persen',
+            'potongan' => 10,
+            'berlaku_mulai' => now()->subDay()->toDateString(),
+            'berlaku_sampai' => now()->addDays(7)->toDateString(),
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.promo.store'), [
+            'kode' => 'positif10',
+            'tipe_potongan' => 'persen',
+            'potongan' => 10,
+            'berlaku_mulai' => now()->toDateString(),
+            'berlaku_sampai' => now()->addDays(5)->toDateString(),
+        ])->assertSessionHasErrors('kode');
+
+        // 5. Admin marks studio nonaktif -> hidden from active catalog & blocked from booking
+        $this->actingAs($admin)->put(route('admin.studio.update', $studio), [
+            'nama' => $studio->nama,
+            'deskripsi' => $studio->deskripsi,
+            'kapasitas' => $studio->kapasitas,
+            'harga_per_jam' => $studio->harga_per_jam,
+            'status' => 'nonaktif',
+        ])->assertRedirect(route('admin.studio.index'));
+
+        $this->actingAs($pelanggan)->get(route('booking.create', $studio))
+            ->assertRedirect(route('studio.detail', $studio))
+            ->assertSessionHas('error');
+
+        $this->actingAs($pelanggan)->get(route('studio.detail', $studio))
+            ->assertOk()
+            ->assertSee('pemeliharaan (Nonaktif)');
+    }
+
+    public function test_new_studio_features_schedule_matrix_reschedule_profile_report_and_addons(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Fitur',
+            'email' => 'admin.fitur@test.com',
+            'password' => Hash::make('secret123'),
+            'no_hp' => '08111222335',
+            'role' => 'admin',
+            'status' => 'aktif',
+        ]);
+
+        $pelanggan = User::create([
+            'name' => 'Dika Drummer',
+            'email' => 'dika@test.com',
+            'password' => Hash::make('secret123'),
+            'no_hp' => '08555666779',
+            'role' => 'pelanggan',
+            'status' => 'aktif',
+        ]);
+
+        $studio = $this->createStudio();
+        $besok = now()->addDay()->toDateString();
+        $lusa = now()->addDays(2)->toDateString();
+
+        // 1. Admin creates Add-On items & protects active rental add-on deletion
+        $this->actingAs($admin)->post(route('admin.layanan.store'), [
+            'nama' => 'Sewa Efek Gitar Pro',
+            'deskripsi' => 'Multi-FX lengkap',
+            'harga' => 25000,
+            'satuan' => 'Per Sesi',
+            'status' => 'aktif',
+        ])->assertSessionHas('success');
+
+        $addonSesi = LayananTambahan::where('nama', 'Sewa Efek Gitar Pro')->firstOrFail();
+
+        $addonJam = LayananTambahan::create([
+            'nama' => 'Keyboard Tambahan',
+            'harga' => 15000,
+            'satuan' => 'Per Jam',
+            'status' => 'aktif',
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.layanan.index'))
+            ->assertOk()
+            ->assertSee('Sewa Efek Gitar Pro');
+
+        // 2. Booking includes Add-On gear rental & calculates subtotal properly (studio 50k*2=100k + 25k + 15k*2=30k = 155k)
+        $this->actingAs($pelanggan)->get(route('booking.create', ['studio' => $studio->id, 'tanggal' => $besok, 'jam_mulai' => '14:00']))
+            ->assertOk()
+            ->assertSee('Sewa Efek Gitar Pro')
+            ->assertSee('value="14:00"', false);
+
+        $this->actingAs($pelanggan)->post(route('booking.store', $studio), [
+            'tanggal' => $besok,
+            'jam_mulai' => '14:00',
+            'jam_selesai' => '16:00',
+            'layanan_ids' => [$addonSesi->id, $addonJam->id],
+        ])->assertRedirect();
+
+        $reservasi = Reservasi::where('user_id', $pelanggan->id)->firstOrFail();
+        $this->assertSame(55000, (int) $reservasi->biaya_tambahan);
+        $this->assertSame(155000, (int) $reservasi->subtotal);
+        $this->assertSame(155000, (int) $reservasi->total_bayar);
+        $this->assertDatabaseHas('reservasi_layanan', ['reservasi_id' => $reservasi->id, 'nama_layanan' => 'Sewa Efek Gitar Pro', 'qty' => 1]);
+        $this->assertDatabaseHas('reservasi_layanan', ['reservasi_id' => $reservasi->id, 'nama_layanan' => 'Keyboard Tambahan', 'qty' => 2]);
+
+        // Active add-on cannot be deleted
+        $this->actingAs($admin)->delete(route('admin.layanan.destroy', $addonSesi))
+            ->assertSessionHas('error');
+
+        // 3. Schedule Matrix renders cleanly for Customer & Admin, redirects Admin away from public jadwal
+        $this->actingAs($pelanggan)->get(route('jadwal.index', ['tanggal' => $besok]))
+            ->assertOk()
+            ->assertSee('Jadwal Harian Semua Studio')
+            ->assertSee('Terisi');
+
+        $this->actingAs($admin)->get(route('jadwal.index', ['tanggal' => $besok]))
+            ->assertRedirect(route('admin.jadwal.index', ['tanggal' => $besok]));
+
+        $this->actingAs($admin)->get(route('admin.jadwal.index', ['tanggal' => $besok]))
+            ->assertOk()
+            ->assertSee('Papan Jadwal Harian Studio')
+            ->assertSee('Dika Drummer');
+
+        // 4. Detail page keeps Transfer Bank Mandiri unchanged & supports H-1 Reschedule
+        $reservasi->update(['status' => 'Dikonfirmasi']);
+
+        $this->actingAs($pelanggan)->get(route('riwayat.detail', $reservasi))
+            ->assertOk()
+            ->assertSee('Transfer Bank Mandiri')
+            ->assertSee('1080031980353')
+            ->assertSee('Reschedule Jadwal')
+            ->assertSee('Sewa Efek Gitar Pro');
+
+        $this->actingAs($pelanggan)->post(route('riwayat.reschedule', $reservasi), [
+            'tanggal_baru' => $lusa,
+            'jam_mulai_baru' => '16:00',
+        ])->assertSessionHas('success');
+
+        $reservasi->refresh();
+        $this->assertSame($lusa, \Carbon\Carbon::parse($reservasi->tanggal)->toDateString());
+        $this->assertSame('16:00:00', $reservasi->jam_mulai);
+        $this->assertSame('18:00:00', $reservasi->jam_selesai);
+        $this->assertSame(1, (int) $reservasi->reschedule_count);
+
+        // Invoice also displays Add-On gear breakdown
+        $this->actingAs($pelanggan)->get(route('riwayat.invoice', $reservasi))
+            ->assertOk()
+            ->assertSee('Sewa Efek Gitar Pro')
+            ->assertSee('Keyboard Tambahan');
+
+        // 5. Profile & Password update works for both Pelanggan and Admin
+        $this->actingAs($pelanggan)->get(route('profil.edit'))->assertOk()->assertSee('Profil &amp; Keamanan Akun', false);
+        $this->actingAs($pelanggan)->put(route('profil.update'), [
+            'name' => 'Dika Percussion',
+            'email' => 'dika@test.com',
+            'no_hp' => '08999888777',
+        ])->assertSessionHas('success');
+        $this->assertSame('Dika Percussion', $pelanggan->fresh()->name);
+
+        $this->actingAs($pelanggan)->put(route('profil.password'), [
+            'current_password' => 'secret123',
+            'password' => 'newpass123',
+            'password_confirmation' => 'newpass123',
+        ])->assertSessionHas('success');
+        $this->assertTrue(Hash::check('newpass123', $pelanggan->fresh()->password));
+
+        $this->actingAs($admin)->get(route('admin.profil.edit'))->assertOk()->assertSee('Profil &amp; Keamanan Admin', false);
+
+        // 6. Admin Monthly Revenue Report without CSV/Excel export & streamlined sidebar/sub-tabs + Home kategori filter
+        $bulanLusa = \Carbon\Carbon::parse($lusa)->month;
+        $tahunLusa = \Carbon\Carbon::parse($lusa)->year;
+
+        $this->actingAs($admin)->get(route('admin.laporan.index', ['bulan' => $bulanLusa, 'tahun' => $tahunLusa]))
+            ->assertOk()
+            ->assertSee('Laporan Pendapatan &amp; Rekap Sesi', false)
+            ->assertSee('admin-subtabs')
+            ->assertSee('155.000')
+            ->assertSee('55.000')
+            ->assertDontSee('Export CSV');
+
+        $this->actingAs($admin)->get(route('admin.studio.index'))
+            ->assertOk()
+            ->assertSee('Studio &amp; Layanan', false)
+            ->assertSee('admin-subtabs')
+            ->assertDontSee('ratio-16x9');
+
+        $this->actingAs($pelanggan)->get(route('home', ['kategori' => 'sedang']))
+            ->assertOk()
+            ->assertSee($studio->nama)
+            ->assertSee('Band / Latihan');
+
+        $this->actingAs($pelanggan)->get(route('favorit.index'))
+            ->assertOk()
+            ->assertDontSee('ratio-16x9');
     }
 }

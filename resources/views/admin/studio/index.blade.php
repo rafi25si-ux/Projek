@@ -32,6 +32,8 @@
     }
 </style>
 
+@include('admin.partials.studio-tabs')
+
 <!-- Header -->
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <div>
@@ -126,24 +128,27 @@
             <div class="col-md-6 col-xl-4">
                 <div class="studio-admin-card h-100 overflow-hidden d-flex flex-column">
                     <!-- Foto Cover -->
-                    <div class="position-relative ratio ratio-16x9 bg-light overflow-hidden">
+                    <div class="position-relative bg-light overflow-hidden" style="height: 205px;">
                         <img src="{{ $pathFoto ? asset('storage/' . $pathFoto) : $fotoDefault }}"
-                             class="studio-cover w-100 h-100 object-fit-cover"
+                             class="studio-cover w-100 h-100 object-fit-cover d-block"
                              alt="{{ $namaStudio }}">
 
-                        <div class="position-absolute top-0 start-0 m-2">
-                            <span class="badge bg-white text-dark border px-2 py-1">
-                                <i class="bi bi-people me-1 text-secondary"></i>{{ $studio->kapasitas }} Orang
-                            </span>
-                        </div>
+                        <div class="position-absolute top-0 start-0 end-0 p-2 d-flex justify-content-between align-items-start gap-2" style="pointer-events: none;">
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="badge {{ ($studio->status ?? 'aktif') === 'aktif' ? 'bg-success' : 'bg-secondary' }} px-2 py-1 shadow-sm">
+                                    {{ ucfirst($studio->status ?? 'aktif') }}
+                                </span>
+                                <span class="badge bg-white text-dark border px-2 py-1 shadow-sm">
+                                    <i class="bi bi-people me-1 text-secondary"></i>{{ $studio->kapasitas }} Orang
+                                </span>
+                            </div>
 
-                        <div class="position-absolute top-0 end-0 m-2">
                             @if(($studio->ulasans_count ?? 0) > 0)
-                                <span class="badge bg-white text-dark border px-2 py-1">
+                                <span class="badge bg-white text-dark border px-2 py-1 shadow-sm text-nowrap">
                                     <i class="bi bi-star-fill text-warning me-1"></i>{{ number_format($studio->ulasans_avg_rating, 1) }} ({{ $studio->ulasans_count }})
                                 </span>
                             @else
-                                <span class="badge bg-white text-muted border px-2 py-1">Belum ada ulasan</span>
+                                <span class="badge bg-white text-muted border px-2 py-1 shadow-sm text-nowrap">Belum ada ulasan</span>
                             @endif
                         </div>
 

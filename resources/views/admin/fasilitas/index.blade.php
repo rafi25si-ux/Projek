@@ -4,6 +4,8 @@
 @section('page_title', 'Kelola Fasilitas')
 
 @section('content')
+@include('admin.partials.studio-tabs')
+
 <div class="mb-4">
     <h3 class="fw-bold mb-1">Master Fasilitas & Peralatan</h3>
     <p class="text-muted mb-0">Kelola daftar fasilitas standar yang dapat dipilih untuk setiap studio.</p>

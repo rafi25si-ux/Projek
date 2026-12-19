@@ -26,10 +26,12 @@ class Reservasi extends Model
         'jam_selesai',
         'durasi_jam',
         'subtotal',
+        'biaya_tambahan',
         'diskon',
         'total_harga',
         'total_bayar',
         'catatan',
+        'reschedule_count',
         'status',
     ];
 
@@ -56,6 +58,11 @@ class Reservasi extends Model
     public function ulasan()
     {
         return $this->hasOne(Ulasan::class);
+    }
+
+    public function layanans()
+    {
+        return $this->hasMany(ReservasiLayanan::class);
     }
 
     public function kirimNotifikasiPelanggan(

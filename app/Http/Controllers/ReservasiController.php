@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LayananTambahan;
 use App\Models\Pembayaran;
 use App\Models\Promo;
 use App\Models\Reservasi;
+use App\Models\ReservasiLayanan;
 use App\Models\Studio;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -78,7 +80,13 @@ class ReservasiController extends Controller
             Reservasi::batalkanKedaluwarsa();
         }
 
+        if (($studio->status ?? 'aktif') !== 'aktif') {
+            return redirect()->route('studio.detail', $studio)
+                ->with('error', 'Studio ini sedang nonaktif dan sementara tidak menerima pemesanan.');
+        }
+
         $tanggal = $request->input('tanggal', now()->toDateString());
+        $jamMulaiDefault = old('jam_mulai', $request->input('jam_mulai', '09:00'));
 
         $jadwalTerisi = Reservasi::where('studio_id', $studio->id)
             ->whereDate('tanggal', $tanggal)
@@ -86,7 +94,11 @@ class ReservasiController extends Controller
             ->orderBy('jam_mulai')
             ->get();
 
-        return view('pelanggan.booking', compact('studio', 'jadwalTerisi', 'tanggal'));
+        $layananTambahans = LayananTambahan::where('status', 'aktif')
+            ->orderBy('nama')
+            ->get();
+
+        return view('pelanggan.booking', compact('studio', 'jadwalTerisi', 'tanggal', 'layananTambahans', 'jamMulaiDefault'));
     }
 
     public function store(Request $request, Studio $studio)
@@ -95,11 +107,18 @@ class ReservasiController extends Controller
             Reservasi::batalkanKedaluwarsa();
         }
 
+        if (($studio->status ?? 'aktif') !== 'aktif') {
+            return redirect()->route('studio.detail', $studio)
+                ->with('error', 'Studio ini sedang nonaktif dan sementara tidak menerima pemesanan.');
+        }
+
         $validated = $request->validate([
             'tanggal' => ['required', 'date', 'after_or_equal:today'],
             'jam_mulai' => ['required'],
             'jam_selesai' => ['nullable', 'string'],
             'durasi_jam' => ['nullable', 'integer', 'min:1', 'max:13'],
+            'layanan_ids' => ['nullable', 'array'],
+            'layanan_ids.*' => ['integer', 'exists:layanan_tambahans,id'],
             'kode_promo' => ['nullable', 'string'],
             'catatan' => ['nullable', 'string', 'max:500'],
         ]);
@@ -142,7 +161,28 @@ class ReservasiController extends Controller
                 return null;
             }
 
-            $subtotal = $studio->harga_per_jam * $durasi;
+            $subtotalStudio = $studio->harga_per_jam * $durasi;
+            $selectedLayananIds = array_unique(array_map('intval', $validated['layanan_ids'] ?? []));
+            $layananItems = !empty($selectedLayananIds)
+                ? LayananTambahan::whereIn('id', $selectedLayananIds)->where('status', 'aktif')->get()
+                : collect();
+
+            $biayaTambahan = 0;
+            $detailLayananRows = [];
+            foreach ($layananItems as $layanan) {
+                $qty = $layanan->satuan === 'Per Jam' ? $durasi : 1;
+                $itemSub = $layanan->harga * $qty;
+                $biayaTambahan += $itemSub;
+                $detailLayananRows[] = [
+                    'layanan_tambahan_id' => $layanan->id,
+                    'nama_layanan' => $layanan->nama,
+                    'harga_satuan' => $layanan->harga,
+                    'qty' => $qty,
+                    'subtotal' => $itemSub,
+                ];
+            }
+
+            $subtotal = $subtotalStudio + $biayaTambahan;
             $diskon = 0;
             $promoId = null;
 
@@ -161,7 +201,7 @@ class ReservasiController extends Controller
             $totalBayar = max(0, $subtotal - $diskon);
             $kodeBooking = 'SMP-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
 
-            return Reservasi::create([
+            $created = Reservasi::create([
                 'kode' => $kodeBooking,
                 'kode_booking' => $kodeBooking,
                 'user_id' => Auth::id(),
@@ -172,12 +212,23 @@ class ReservasiController extends Controller
                 'jam_selesai' => $jamSelesai->format('H:i:s'),
                 'durasi_jam' => $durasi,
                 'subtotal' => $subtotal,
+                'biaya_tambahan' => $biayaTambahan,
                 'diskon' => $diskon,
                 'total_harga' => $totalBayar,
                 'total_bayar' => $totalBayar,
                 'catatan' => $validated['catatan'] ?? null,
+                'reschedule_count' => 0,
                 'status' => 'Menunggu pembayaran',
             ]);
+
+            foreach ($detailLayananRows as $row) {
+                ReservasiLayanan::create([
+                    'reservasi_id' => $created->id,
+                    ...$row,
+                ]);
+            }
+
+            return $created;
         });
 
         if (!$reservasi) {
@@ -235,7 +286,7 @@ class ReservasiController extends Controller
         }
         $reservasi->refresh();
 
-        $reservasi->load(['studio.fotos', 'promo', 'pembayaran', 'ulasan']);
+        $reservasi->load(['studio.fotos', 'promo', 'pembayaran', 'ulasan', 'layanans']);
 
         return view('pelanggan.detail_reservasi', compact('reservasi'));
     }
@@ -345,12 +396,103 @@ class ReservasiController extends Controller
         return back()->with('success', 'Reservasi berhasil dibatalkan.');
     }
 
+    public function reschedule(Request $request, Reservasi $reservasi)
+    {
+        abort_if($reservasi->user_id !== Auth::id(), 403);
+
+        if (in_array($reservasi->status, ['Selesai', 'Dibatalkan'])) {
+            return back()->with('error', 'Reservasi yang sudah selesai atau dibatalkan tidak dapat dijadwalkan ulang.');
+        }
+
+        $bolehH1 = now()->startOfDay()->lt(Carbon::parse($reservasi->tanggal)->startOfDay());
+        if (!$bolehH1) {
+            return back()->with('error', 'Perubahan jadwal (reschedule) hanya dapat diajukan paling lambat H-1 sebelum tanggal main.');
+        }
+
+        if (($reservasi->studio->status ?? 'aktif') !== 'aktif') {
+            return back()->with('error', 'Studio sedang nonaktif sehingga jadwal tidak dapat diubah ke studio ini.');
+        }
+
+        $validated = $request->validate([
+            'tanggal_baru' => ['required', 'date', 'after:today'],
+            'jam_mulai_baru' => ['required', 'date_format:H:i'],
+        ], [
+            'tanggal_baru.after' => 'Tanggal jadwal baru harus minimal esok hari (H-1).',
+            'jam_mulai_baru.date_format' => 'Format jam mulai baru tidak valid.',
+        ]);
+
+        $durasi = max(1, (int) $reservasi->durasi_jam);
+        $jamMulaiBaru = Carbon::parse($validated['tanggal_baru'] . ' ' . $validated['jam_mulai_baru']);
+        $jamSelesaiBaru = $jamMulaiBaru->copy()->addHours($durasi);
+        $buka = Carbon::parse($validated['tanggal_baru'] . ' 09:00');
+        $tutup = Carbon::parse($validated['tanggal_baru'] . ' 22:00');
+
+        if ($jamMulaiBaru->lt($buka) || $jamSelesaiBaru->gt($tutup)) {
+            return back()->with('error', 'Jadwal baru (' . $jamMulaiBaru->format('H:i') . ' - ' . $jamSelesaiBaru->format('H:i') . ') berada di luar jam operasional studio (09:00 - 22:00).');
+        }
+
+        $berhasil = DB::transaction(function () use ($reservasi, $validated, $jamMulaiBaru, $jamSelesaiBaru) {
+            $bentrok = Reservasi::where('studio_id', $reservasi->studio_id)
+                ->where('id', '!=', $reservasi->id)
+                ->whereDate('tanggal', $validated['tanggal_baru'])
+                ->whereNotIn('status', ['Dibatalkan'])
+                ->where(function ($query) use ($jamMulaiBaru, $jamSelesaiBaru) {
+                    $query->where('jam_mulai', '<', $jamSelesaiBaru->format('H:i:s'))
+                          ->where('jam_selesai', '>', $jamMulaiBaru->format('H:i:s'));
+                })
+                ->lockForUpdate()
+                ->exists();
+
+            if ($bentrok) {
+                return false;
+            }
+
+            $reservasi->update([
+                'tanggal' => $validated['tanggal_baru'],
+                'jam_mulai' => $jamMulaiBaru->format('H:i:s'),
+                'jam_selesai' => $jamSelesaiBaru->format('H:i:s'),
+                'reschedule_count' => (int) ($reservasi->reschedule_count ?? 0) + 1,
+            ]);
+
+            return true;
+        });
+
+        if (!$berhasil) {
+            return back()->with('error', 'Jadwal baru pada ' . Carbon::parse($validated['tanggal_baru'])->format('d M Y') . ' pukul ' . $jamMulaiBaru->format('H:i') . ' - ' . $jamSelesaiBaru->format('H:i') . ' sudah terisi pelanggan lain.');
+        }
+
+        $kode = $reservasi->kode_booking ?? $reservasi->kode;
+        $namaStudio = $reservasi->studio->nama ?? $reservasi->studio->nama_studio ?? 'Studio Musik';
+        $tglLabel = Carbon::parse($validated['tanggal_baru'])->format('d M Y');
+        $rentangLabel = $jamMulaiBaru->format('H:i') . ' - ' . $jamSelesaiBaru->format('H:i');
+
+        $reservasi->kirimNotifikasiPelanggan(
+            judul: 'Jadwal Berhasil Diubah (Reschedule)',
+            pesan: "Jadwal #{$kode} ({$namaStudio}) berhasil dipindahkan ke {$tglLabel} pukul {$rentangLabel}.",
+            kategori: 'reschedule',
+            ikon: 'bi-calendar2-week-fill',
+            warna: 'info',
+            aksiLabel: 'Lihat detail jadwal baru'
+        );
+        $reservasi->kirimNotifikasiAdmin(
+            judul: 'Pelanggan Reschedule Jadwal',
+            pesan: (Auth::user()->name ?? 'Pelanggan') . " mengubah jadwal #{$kode} ({$namaStudio}) ke {$tglLabel} ({$rentangLabel}).",
+            url: route('admin.reservasi.index', ['search' => $kode]),
+            kategori: 'reschedule',
+            ikon: 'bi-calendar2-week-fill',
+            warna: 'warning',
+            aksiLabel: 'Periksa jadwal baru'
+        );
+
+        return back()->with('success', "Jadwal berhasil diubah ke {$tglLabel} pukul {$rentangLabel}.");
+    }
+
     public function invoice(Reservasi $reservasi)
     {
         abort_if($reservasi->user_id !== Auth::id(), 403);
         abort_if(!in_array($reservasi->status, ['Dikonfirmasi', 'Selesai']), 403);
 
-        $reservasi->load(['user', 'studio', 'promo', 'pembayaran']);
+        $reservasi->load(['user', 'studio', 'promo', 'pembayaran', 'layanans']);
 
         return view('pelanggan.invoice', compact('reservasi'));
     }

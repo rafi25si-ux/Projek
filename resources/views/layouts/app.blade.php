@@ -28,6 +28,30 @@
             color: #1f2937;
             overflow-x: hidden;
         }
+        .btn, .topbar-pill-btn {
+            position: relative;
+            overflow: hidden;
+            transition:
+                transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.2s ease,
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease,
+                filter 0.18s ease;
+        }
+        .btn:not(:disabled):hover, .topbar-pill-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+        }
+        .btn:not(:disabled):active, .topbar-pill-btn:active {
+            transform: translateY(1px) scale(0.965) !important;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14) !important;
+            transition-duration: 0.06s;
+        }
+        .btn:focus-visible, .topbar-pill-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(42, 97, 104, 0.28);
+        }
         .btn-primary, .btn-brand {
             --bs-btn-bg: var(--app-accent);
             --bs-btn-border-color: var(--app-accent);
@@ -37,16 +61,33 @@
             --bs-btn-hover-color: #ffffff;
             --bs-btn-active-bg: var(--app-accent-hover);
             --bs-btn-active-border-color: var(--app-accent-hover);
-            background-color: var(--app-accent);
+            background: linear-gradient(135deg, #2d6a72 0%, #23535a 100%);
             border-color: var(--app-accent);
             color: #ffffff;
             font-weight: 600;
             border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(42, 97, 104, 0.22);
         }
-        .btn-primary:hover, .btn-brand:hover {
-            background-color: var(--app-accent-hover);
+        .btn-primary::after, .btn-brand::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -130%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.26) 50%, transparent 100%);
+            transform: skewX(-20deg);
+            pointer-events: none;
+            transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-primary:not(:disabled):hover, .btn-brand:not(:disabled):hover {
+            background: linear-gradient(135deg, #255960 0%, #1d464c 100%);
             border-color: var(--app-accent-hover);
             color: #ffffff;
+            box-shadow: 0 8px 20px rgba(42, 97, 104, 0.32);
+        }
+        .btn-primary:not(:disabled):hover::after, .btn-brand:not(:disabled):hover::after {
+            left: 140%;
         }
         .btn-outline-brand {
             --bs-btn-color: var(--app-accent);
@@ -61,15 +102,46 @@
             font-weight: 600;
             border-radius: 8px;
         }
-        .btn-outline-brand:hover {
+        .btn-outline-brand:not(:disabled):hover {
             background-color: var(--app-accent-soft);
             border-color: var(--app-accent);
             color: var(--app-accent);
+            box-shadow: 0 6px 16px rgba(42, 97, 104, 0.16);
+        }
+        .btn-danger:not(:disabled):hover, .btn-outline-danger:not(:disabled):hover {
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.22);
+        }
+        .btn-success:not(:disabled):hover, .btn-outline-success:not(:disabled):hover {
+            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
+        }
+        .btn-ripple-wave {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.12) 65%, transparent 100%);
+            transform: scale(0);
+            animation: btnRippleWave 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            pointer-events: none;
+        }
+        .btn-outline-brand .btn-ripple-wave,
+        .btn-outline-secondary .btn-ripple-wave,
+        .btn-outline-danger .btn-ripple-wave,
+        .btn-light .btn-ripple-wave,
+        .topbar-pill-btn .btn-ripple-wave,
+        .hour-chip .btn-ripple-wave {
+            background: radial-gradient(circle, rgba(42, 97, 104, 0.28) 0%, rgba(42, 97, 104, 0.08) 65%, transparent 100%);
+        }
+        @keyframes btnRippleWave {
+            to {
+                transform: scale(2.8);
+                opacity: 0;
+            }
         }
         .sidebar {
             width: 252px;
             min-height: 100vh;
-            background-color: var(--app-sidebar-bg);
+            background:
+                radial-gradient(circle at 20% 0%, rgba(42, 97, 104, 0.26) 0%, transparent 52%),
+                linear-gradient(180deg, #1e293b 0%, #17202e 100%);
             color: #e2e8f0;
             position: fixed;
             top: 0;
@@ -92,32 +164,70 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            transition: background-color 0.15s ease, color 0.15s ease;
+            transition: transform 0.16s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.18s ease;
         }
         .sidebar .nav-link i {
             font-size: 1rem;
         }
         .sidebar .nav-link:not(.active):hover {
-            background-color: rgba(255, 255, 255, 0.07);
+            background-color: rgba(255, 255, 255, 0.08);
             color: #ffffff;
+            transform: translateX(3px);
+        }
+        .sidebar .nav-link:active {
+            transform: scale(0.975);
         }
         .sidebar .nav-link.active {
-            background-color: var(--app-accent);
+            background: linear-gradient(135deg, #2d6a72 0%, #23535a 100%);
             color: #ffffff;
             font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
         }
         .pelanggan-topbar {
-            background-color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 1025;
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--app-border);
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
             padding: 0.7rem 1.75rem;
+        }
+        .glass-pill-navbar {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            padding: 6px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.34) 100%);
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            border-radius: 14px;
+            box-shadow:
+                0 8px 24px rgba(15, 23, 42, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.85);
         }
         .notif-dropdown-menu {
             width: 360px;
             max-width: 92vw;
+            z-index: 1060;
             background: #ffffff;
-            border: 1px solid var(--app-border);
-            border-radius: 10px;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+            border: 1px solid rgba(148, 163, 184, 0.38);
+            border-radius: 12px;
+            box-shadow: 0 22px 48px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(42, 97, 104, 0.08);
+            animation: luxuryDropIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes luxuryDropIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
         .notif-item-clean {
             background: #ffffff;
@@ -135,27 +245,33 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            background:
-                radial-gradient(circle at 85% 12%, rgba(42, 97, 104, 0.13) 0%, transparent 45%),
-                radial-gradient(circle at 12% 88%, rgba(30, 41, 59, 0.08) 0%, transparent 45%),
-                linear-gradient(180deg, #dde8ea 0%, #d2dfe2 100%);
+            background-color: #d7e3e5;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%232a6168' stroke-opacity='0.065' stroke-width='1.2'%3E%3Cpath d='M0 40 Q40 16 80 40 T160 40'/%3E%3Cpath d='M0 80 Q40 56 80 80 T160 80'/%3E%3Cpath d='M0 120 Q40 96 80 120 T160 120'/%3E%3Ccircle cx='80' cy='80' r='56' stroke-dasharray='4 6'/%3E%3C/g%3E%3C/svg%3E"),
+                radial-gradient(circle at 86% 10%, rgba(42, 97, 104, 0.16) 0%, transparent 46%),
+                radial-gradient(circle at 12% 88%, rgba(30, 41, 59, 0.11) 0%, transparent 48%),
+                linear-gradient(165deg, #e4eef0 0%, #d5e2e5 52%, #cad9dd 100%);
+            background-attachment: fixed;
         }
         .studio-card {
-            border-radius: 12px;
+            position: relative;
+            border-radius: 16px;
             background: #ffffff;
             border: 1px solid var(--app-border);
-            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
-            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
         }
         .studio-card:hover {
-            border-color: #cbd5e1;
-            box-shadow: 0 8px 20px rgba(16, 24, 40, 0.07);
+            transform: translateY(-5px);
+            border-color: rgba(42, 97, 104, 0.42);
+            box-shadow: 0 20px 38px -12px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(42, 97, 104, 0.08);
         }
         .studio-card .studio-img {
-            transition: transform 0.35s ease;
+            transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
         }
         .studio-card:hover .studio-img {
-            transform: scale(1.03);
+            transform: scale(1.045);
+            filter: brightness(1.03);
         }
         .tag-fasilitas {
             background-color: #f1f5f9;
@@ -164,12 +280,21 @@
             font-size: 0.74rem;
             padding: 0.3em 0.65em;
             border-radius: 6px;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+        .studio-card:hover .tag-fasilitas {
+            background-color: #e6f1f2;
+            color: #1e293b;
         }
         .surface-card {
-            border-radius: 12px;
-            background: #ffffff;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.98);
             border: 1px solid var(--app-border);
-            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+            box-shadow: 0 6px 22px rgba(15, 23, 42, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: box-shadow 0.24s ease, border-color 0.24s ease;
+        }
+        .btn-brand, .btn-primary {
+            box-shadow: 0 4px 12px rgba(42, 97, 104, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         }
         .table-clean thead th {
             background-color: #f8fafc;
@@ -251,6 +376,11 @@
                     <i class="bi bi-house-door"></i> Beranda
                 </a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('jadwal.*') ? 'active' : '' }}" href="{{ route('jadwal.index') }}">
+                    <i class="bi bi-calendar3-week"></i> Jadwal Studio
+                </a>
+            </li>
 
             @auth
                 @if(auth()->user()->role === 'pelanggan')
@@ -310,7 +440,7 @@
     <!-- Konten Utama -->
     <div class="main-wrapper">
         <!-- Topbar Mobile -->
-        <header class="bg-white border-bottom p-3 d-flex justify-content-between align-items-center d-lg-none sticky-top">
+        <header class="bg-white border-bottom p-3 d-flex justify-content-between align-items-center d-lg-none sticky-top" style="z-index: 1025;">
             <span class="fw-bold text-dark d-inline-flex align-items-center gap-2">
                 @include('partials.brand-logo', ['size' => 34])
                 <span>Studio Musik Positif</span>
@@ -350,12 +480,15 @@
 
                 <div class="d-flex align-items-center gap-2">
                     @include('partials.notif-dropdown')
-                    <span class="d-inline-flex align-items-center gap-2"
-                          style="background-color: #ffffff; border: 1.5px solid #94a3b8; color: #1e293b; height: 36px; padding: 0 14px; font-size: 0.84rem; font-weight: 600; border-radius: 8px;">
+                    <a href="{{ route('profil.edit') }}"
+                       class="d-inline-flex align-items-center gap-2 text-decoration-none topbar-pill-btn"
+                       style="background-color: #ffffff; border: 1.5px solid #94a3b8; color: #1e293b; height: 36px; padding: 0 14px; font-size: 0.84rem; font-weight: 600; border-radius: 8px;"
+                       title="Pengaturan Profil &amp; Ganti Kata Sandi">
                         <i class="bi bi-person-circle" style="color: #2a6168;"></i>
                         <span>{{ auth()->user()->name }}</span>
                         <span class="text-secondary fw-medium" style="font-size: 0.76rem;">&bull; Pelanggan</span>
-                    </span>
+                        <i class="bi bi-sliders2 text-secondary" style="font-size: 0.76rem;"></i>
+                    </a>
                 </div>
             </div>
         @endif
@@ -386,6 +519,24 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('pointerdown', function (e) {
+            const target = e.target.closest('.btn:not(:disabled), .topbar-pill-btn, .hour-chip:not(.booked):not(.past)');
+            if (!target) return;
+
+            const rect = target.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const ripple = document.createElement('span');
+            ripple.className = 'btn-ripple-wave';
+            ripple.style.width = size + 'px';
+            ripple.style.height = size + 'px';
+            ripple.style.left = (e.clientX - rect.left - (size / 2)) + 'px';
+            ripple.style.top = (e.clientY - rect.top - (size / 2)) + 'px';
+
+            target.appendChild(ripple);
+            ripple.addEventListener('animationend', () => ripple.remove());
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

@@ -64,12 +64,16 @@
 
                     <div class="col-md-6 col-lg-4">
                         <div class="card studio-card h-100 overflow-hidden">
-                            <div class="position-relative ratio ratio-16x9 bg-light overflow-hidden">
+                            <div class="position-relative bg-light overflow-hidden" style="height: 205px;">
                                 <img src="{{ $fotoUrl }}"
-                                     class="studio-img w-100 h-100 object-fit-cover"
+                                     class="studio-img w-100 h-100 object-fit-cover d-block"
                                      alt="{{ $namaStudio }}">
 
-                                <form action="{{ route('favorit.toggle', $studio) }}" method="POST" class="position-absolute top-0 end-0 m-2" style="width: auto; height: auto;">
+                                <span class="badge bg-success position-absolute top-0 start-0 m-3 px-2 py-1">
+                                    {{ ucfirst($studio->status ?? 'aktif') }}
+                                </span>
+
+                                <form action="{{ route('favorit.toggle', $studio) }}" method="POST" class="position-absolute top-0 end-0 m-2">
                                     @csrf
                                     <button type="submit"
                                             class="btn btn-light btn-sm rounded-circle shadow-sm text-danger btn-heart-modern"

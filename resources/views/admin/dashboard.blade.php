@@ -66,17 +66,17 @@
         </div>
 
         <!-- 4. Total Pendapatan -->
-        <div class="col-sm-6 col-xl-3" style="background-color: #e8fffbab;">
-            <a href="{{ route('admin.reservasi.index') }}" class="d-block p-4 text-decoration-none h-100">
+        <div class="col-sm-6 col-xl-3" style="background-color: rgba(42, 97, 104, 0.06);">
+            <a href="{{ route('admin.laporan.index') }}" class="d-block p-4 text-decoration-none h-100">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="text-uppercase text-muted fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">
                         Total Pendapatan
                     </span>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle fw-normal">
+                    <span class="badge bg-white text-dark border fw-normal">
                         Terverifikasi
                     </span>
                 </div>
-                <div class="fs-3 fw-bold lh-sm my-1" style="color: #000000;">
+                <div class="fs-3 fw-bold lh-sm my-1" style="color: var(--app-accent);">
                     Rp {{ number_format($totalPendapatan, 0, ',', '.') }}
                 </div>
                 <div class="text-muted" style="font-size: 0.8rem;">Dari pembayaran disetujui</div>

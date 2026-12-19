@@ -16,12 +16,19 @@
         gap: 0.5rem;
     }
     .hour-chip {
+        position: relative;
+        overflow: hidden;
         border-radius: 8px;
         padding: 0.5rem;
         font-size: 0.82rem;
         font-weight: 600;
         text-align: center;
-        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        transition:
+            transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 0.18s ease,
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            color 0.15s ease;
         user-select: none;
     }
     .hour-chip.available {
@@ -34,12 +41,22 @@
         border-color: var(--app-accent);
         background: var(--app-accent-soft);
         color: var(--app-accent);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(42, 97, 104, 0.14);
     }
     .hour-chip.selected {
-        background: var(--app-accent) !important;
+        background: linear-gradient(135deg, #2d6a72 0%, #23535a 100%) !important;
         border: 1px solid var(--app-accent) !important;
         color: #ffffff !important;
         cursor: pointer;
+        box-shadow: 0 4px 12px rgba(42, 97, 104, 0.28);
+    }
+    .hour-chip.selected:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 7px 16px rgba(42, 97, 104, 0.35);
+    }
+    .hour-chip.available:active, .hour-chip.selected:active {
+        transform: scale(0.95) !important;
     }
     .hour-chip.booked {
         background: #fef2f2;
@@ -181,8 +198,8 @@
 
                 <form action="{{ route('booking.store', $studio) }}" method="POST" id="formBooking">
                     @csrf
-                    <input type="hidden" name="jam_mulai" id="jam_mulai" value="{{ old('jam_mulai', '09:00') }}">
-                    <input type="hidden" name="jam_selesai" id="jam_selesai" value="{{ old('jam_selesai', '10:00') }}">
+                    <input type="hidden" name="jam_mulai" id="jam_mulai" value="{{ $jamMulaiDefault ?? old('jam_mulai', '09:00') }}">
+                    <input type="hidden" name="jam_selesai" id="jam_selesai" value="{{ old('jam_selesai', '') }}">
                     <input type="hidden" name="durasi_jam" id="durasi_jam" value="{{ old('durasi_jam', 1) }}">
 
                     <div class="row g-3">
@@ -215,6 +232,44 @@
                                 <i class="bi bi-hourglass-split text-secondary"></i>
                             </div>
                         </div>
+
+                        @if(isset($layananTambahans) && $layananTambahans->isNotEmpty())
+                            <div class="col-12 mt-3">
+                                <label class="form-label fw-semibold small text-dark d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-sliders me-1" style="color: var(--app-accent);"></i> Sewa Alat &amp; Layanan Tambahan (Opsional)</span>
+                                    <span class="text-muted fw-normal" style="font-size: 0.76rem;">Klik untuk memilih</span>
+                                </label>
+                                <div class="row g-2">
+                                    @foreach($layananTambahans as $layanan)
+                                        @php
+                                            $checkedAddon = in_array($layanan->id, array_map('intval', old('layanan_ids', [])));
+                                        @endphp
+                                        <div class="col-md-6">
+                                            <label class="d-flex align-items-start gap-2 p-3 rounded-3 border bg-light bg-opacity-50 h-100" style="cursor: pointer;" for="addon_{{ $layanan->id }}">
+                                                <input class="form-check-input addon-checkbox mt-1 flex-shrink-0"
+                                                       type="checkbox"
+                                                       name="layanan_ids[]"
+                                                       id="addon_{{ $layanan->id }}"
+                                                       value="{{ $layanan->id }}"
+                                                       data-harga="{{ (int) $layanan->harga }}"
+                                                       data-satuan="{{ $layanan->satuan }}"
+                                                       {{ $checkedAddon ? 'checked' : '' }}
+                                                       onchange="hitungTotal()">
+                                                <span class="d-flex flex-column flex-grow-1">
+                                                    <span class="fw-semibold text-dark small">{{ $layanan->nama }}</span>
+                                                    @if($layanan->deskripsi)
+                                                        <span class="text-muted" style="font-size: 0.75rem;">{{ $layanan->deskripsi }}</span>
+                                                    @endif
+                                                    <span class="fw-bold mt-1" style="color: var(--app-accent); font-size: 0.8rem;">
+                                                        + Rp {{ number_format($layanan->harga, 0, ',', '.') }} <span class="text-muted fw-normal">/ {{ $layanan->satuan }}</span>
+                                                    </span>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
 
                         <div class="col-12 mt-3">
                             <button type="button"
@@ -319,6 +374,10 @@
                     <div class="summary-line">
                         <span class="text-muted">Durasi Sewa</span>
                         <span class="fw-semibold text-dark" id="labelDurasi">1 Jam</span>
+                    </div>
+                    <div class="summary-line d-none" id="summaryAddonRow">
+                        <span class="text-muted">Sewa Alat / Add-On</span>
+                        <span class="fw-semibold text-dark" id="labelAddon">Rp 0</span>
                     </div>
                     <div class="summary-line">
                         <span class="text-muted">Subtotal</span>
@@ -546,6 +605,17 @@
         hitungTotal();
     }
 
+    function hitungBiayaTambahan(durasi) {
+        let totalAddon = 0;
+        document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
+            const harga = parseInt(cb.dataset.harga) || 0;
+            const satuan = cb.dataset.satuan || 'Per Sesi';
+            const qty = satuan === 'Per Jam' ? Math.max(1, durasi) : 1;
+            totalAddon += harga * qty;
+        });
+        return totalAddon;
+    }
+
     function hitungTotal() {
         const inputMulai = document.getElementById('jam_mulai');
         const inputSelesai = document.getElementById('jam_selesai');
@@ -562,6 +632,8 @@
             document.getElementById('displayJamSelesai').innerText = 'Belum dipilih';
             document.getElementById('labelWaktu').innerText = 'Belum dipilih';
             document.getElementById('labelDurasi').innerText = '0 Jam';
+            document.getElementById('labelAddon').innerText = formatRupiah(0);
+            document.getElementById('summaryAddonRow').classList.add('d-none');
             document.getElementById('labelSubtotal').innerText = formatRupiah(0);
             document.getElementById('labelDiskon').innerText = '- ' + formatRupiah(0);
             document.getElementById('summaryDiskonRow').classList.add('d-none');
@@ -597,12 +669,15 @@
         document.getElementById('displayJamSelesai').innerText = `${jamSelesaiStr} (${durasi} Jam)`;
         if (btnResetJam) btnResetJam.classList.remove('d-none');
 
-        const subtotal = hargaPerJam * durasi;
+        const biayaTambahan = hitungBiayaTambahan(durasi);
+        const subtotal = (hargaPerJam * durasi) + biayaTambahan;
         const diskonFinal = Math.min(diskonAktif, subtotal);
         const total = subtotal - diskonFinal;
 
         document.getElementById('labelWaktu').innerText = `${jamMulaiVal} - ${jamSelesaiStr}`;
         document.getElementById('labelDurasi').innerText = `${durasi} Jam`;
+        document.getElementById('labelAddon').innerText = '+ ' + formatRupiah(biayaTambahan);
+        document.getElementById('summaryAddonRow').classList.toggle('d-none', biayaTambahan <= 0);
         document.getElementById('labelSubtotal').innerText = formatRupiah(subtotal);
         document.getElementById('labelDiskon').innerText = '- ' + formatRupiah(diskonFinal);
         document.getElementById('summaryDiskonRow').classList.toggle('d-none', diskonFinal <= 0);
@@ -642,7 +717,7 @@
     document.getElementById('btnCekPromo').addEventListener('click', function () {
         const kode = document.getElementById('kode_promo').value.trim();
         const durasi = parseInt(document.getElementById('durasi_jam').value) || 0;
-        const subtotal = hargaPerJam * durasi;
+        const subtotal = (hargaPerJam * durasi) + hitungBiayaTambahan(durasi);
         const feedback = document.getElementById('promoFeedback');
 
         if (!durasi) {

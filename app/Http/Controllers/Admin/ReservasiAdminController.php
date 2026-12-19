@@ -17,7 +17,7 @@ class ReservasiAdminController extends Controller
             Reservasi::selesaikanOtomatisYangHabis();
         }
 
-        $query = Reservasi::with(['user', 'studio', 'promo', 'pembayaran', 'ulasan']);
+        $query = Reservasi::with(['user', 'studio', 'promo', 'pembayaran', 'ulasan', 'layanans']);
 
         if ($request->filled('search')) {
             $search = trim($request->search);

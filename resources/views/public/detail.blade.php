@@ -200,16 +200,26 @@
 
                 @auth
                     @if(auth()->user()->role === 'pelanggan')
-                        <a href="{{ route('booking.create', ['studio' => $studio->id, 'tanggal' => $tanggal]) }}" class="btn btn-brand w-100 py-2">
-                            <i class="bi bi-calendar-check me-1"></i> Booking Studio Sekarang
-                        </a>
+                        @if(($studio->status ?? 'aktif') === 'aktif')
+                            <a href="{{ route('booking.create', ['studio' => $studio->id, 'tanggal' => $tanggal]) }}" class="btn btn-brand w-100 py-2">
+                                <i class="bi bi-calendar-check me-1"></i> Booking Studio Sekarang
+                            </a>
+                        @else
+                            <div class="alert alert-secondary small mb-0 text-center">
+                                <i class="bi bi-tools me-1"></i> Studio sedang dalam pemeliharaan (Nonaktif).
+                            </div>
+                        @endif
                     @else
                         <div class="alert alert-secondary small mb-0 text-center">Login sebagai pelanggan untuk melakukan booking.</div>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-brand w-100 py-2">
-                        Login untuk Booking
-                    </a>
+                    @if(($studio->status ?? 'aktif') === 'aktif')
+                        <a href="{{ route('login') }}" class="btn btn-brand w-100 py-2">
+                            Login untuk Booking
+                        </a>
+                    @else
+                        <div class="alert alert-secondary small mb-0 text-center">Studio sedang nonaktif sementara.</div>
+                    @endif
                 @endauth
             </div>
         </div>

@@ -28,6 +28,30 @@
             color: #1f2937;
             overflow-x: hidden;
         }
+        .btn, .topbar-pill-btn {
+            position: relative;
+            overflow: hidden;
+            transition:
+                transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.2s ease,
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease,
+                filter 0.18s ease;
+        }
+        .btn:not(:disabled):hover, .topbar-pill-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+        }
+        .btn:not(:disabled):active, .topbar-pill-btn:active {
+            transform: translateY(1px) scale(0.965) !important;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14) !important;
+            transition-duration: 0.06s;
+        }
+        .btn:focus-visible, .topbar-pill-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(42, 97, 104, 0.28);
+        }
         .btn-primary, .btn-admin-primary {
             --bs-btn-bg: var(--app-accent);
             --bs-btn-border-color: var(--app-accent);
@@ -37,21 +61,68 @@
             --bs-btn-hover-color: #ffffff;
             --bs-btn-active-bg: var(--app-accent-hover);
             --bs-btn-active-border-color: var(--app-accent-hover);
-            background-color: var(--app-accent);
+            background: linear-gradient(135deg, #2d6a72 0%, #23535a 100%);
             border-color: var(--app-accent);
             color: #ffffff;
             font-weight: 600;
             border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(42, 97, 104, 0.22);
         }
-        .btn-primary:hover, .btn-admin-primary:hover {
-            background-color: var(--app-accent-hover);
+        .btn-primary::after, .btn-admin-primary::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -130%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.26) 50%, transparent 100%);
+            transform: skewX(-20deg);
+            pointer-events: none;
+            transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-primary:not(:disabled):hover, .btn-admin-primary:not(:disabled):hover {
+            background: linear-gradient(135deg, #255960 0%, #1d464c 100%);
             border-color: var(--app-accent-hover);
             color: #ffffff;
+            box-shadow: 0 8px 20px rgba(42, 97, 104, 0.32);
+        }
+        .btn-primary:not(:disabled):hover::after, .btn-admin-primary:not(:disabled):hover::after {
+            left: 140%;
+        }
+        .btn-danger:not(:disabled):hover, .btn-outline-danger:not(:disabled):hover {
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.22);
+        }
+        .btn-success:not(:disabled):hover, .btn-outline-success:not(:disabled):hover {
+            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
+        }
+        .btn-ripple-wave {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.12) 65%, transparent 100%);
+            transform: scale(0);
+            animation: btnRippleWave 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            pointer-events: none;
+        }
+        .btn-outline-secondary .btn-ripple-wave,
+        .btn-outline-danger .btn-ripple-wave,
+        .btn-outline-dark .btn-ripple-wave,
+        .btn-light .btn-ripple-wave,
+        .topbar-pill-btn .btn-ripple-wave,
+        .admin-subtab-link:not(.active) .btn-ripple-wave {
+            background: radial-gradient(circle, rgba(42, 97, 104, 0.28) 0%, rgba(42, 97, 104, 0.08) 65%, transparent 100%);
+        }
+        @keyframes btnRippleWave {
+            to {
+                transform: scale(2.8);
+                opacity: 0;
+            }
         }
         .sidebar {
             width: 252px;
             min-height: 100vh;
-            background-color: var(--app-sidebar-bg);
+            background:
+                radial-gradient(circle at 20% 0%, rgba(42, 97, 104, 0.26) 0%, transparent 52%),
+                linear-gradient(180deg, #1e293b 0%, #17202e 100%);
             color: #e2e8f0;
             position: sticky;
             top: 0;
@@ -70,27 +141,53 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            transition: background-color 0.15s ease, color 0.15s ease;
+            transition: transform 0.16s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.18s ease;
         }
         .sidebar .nav-link i {
             font-size: 1rem;
         }
         .sidebar .nav-link:not(.active):hover {
-            background-color: rgba(255, 255, 255, 0.07);
+            background-color: rgba(255, 255, 255, 0.08);
             color: #ffffff;
+            transform: translateX(3px);
+        }
+        .sidebar .nav-link:active {
+            transform: scale(0.975);
         }
         .sidebar .nav-link.active {
-            background-color: var(--app-accent);
+            background: linear-gradient(135deg, #2d6a72 0%, #23535a 100%);
             color: #ffffff !important;
             font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+        }
+        .admin-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1025;
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
         }
         .notif-dropdown-menu {
             width: 360px;
             max-width: 92vw;
+            z-index: 1060;
             background: #ffffff;
-            border: 1px solid var(--app-border);
-            border-radius: 10px;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+            border: 1px solid rgba(148, 163, 184, 0.38);
+            border-radius: 12px;
+            box-shadow: 0 22px 48px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(42, 97, 104, 0.08);
+            animation: luxuryDropIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes luxuryDropIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
         .notif-item-clean {
             background: #ffffff;
@@ -105,16 +202,67 @@
         }
         .admin-main-wrapper {
             min-width: 0;
-            background:
-                radial-gradient(circle at 85% 12%, rgba(42, 97, 104, 0.13) 0%, transparent 45%),
-                radial-gradient(circle at 12% 88%, rgba(30, 41, 59, 0.08) 0%, transparent 45%),
-                linear-gradient(180deg, #dde8ea 0%, #d2dfe2 100%);
+            background-color: #d7e3e5;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%232a6168' stroke-opacity='0.065' stroke-width='1.2'%3E%3Cpath d='M0 40 Q40 16 80 40 T160 40'/%3E%3Cpath d='M0 80 Q40 56 80 80 T160 80'/%3E%3Cpath d='M0 120 Q40 96 80 120 T160 120'/%3E%3Ccircle cx='80' cy='80' r='56' stroke-dasharray='4 6'/%3E%3C/g%3E%3C/svg%3E"),
+                radial-gradient(circle at 86% 10%, rgba(42, 97, 104, 0.16) 0%, transparent 46%),
+                radial-gradient(circle at 12% 88%, rgba(30, 41, 59, 0.11) 0%, transparent 48%),
+                linear-gradient(165deg, #e4eef0 0%, #d5e2e5 52%, #cad9dd 100%);
+            background-attachment: fixed;
         }
         .admin-card {
-            border-radius: 12px;
+            border-radius: 16px;
             border: 1px solid var(--app-border);
-            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
-            background: #ffffff;
+            box-shadow: 0 6px 22px rgba(15, 23, 42, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.98);
+            transition: box-shadow 0.24s ease, border-color 0.24s ease;
+        }
+        .admin-subtabs {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            padding: 6px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.34) 100%);
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            border-radius: 14px;
+            box-shadow:
+                0 8px 24px rgba(15, 23, 42, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        }
+        .admin-subtab-link {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 15px;
+            border-radius: 9px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e293b;
+            background: transparent;
+            text-decoration: none;
+            transition: background-color 0.18s ease, color 0.18s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+        }
+        .admin-subtab-link:hover {
+            background-color: rgba(255, 255, 255, 0.58);
+            color: var(--app-accent);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+        .admin-subtab-link:active {
+            transform: scale(0.965);
+        }
+        .admin-subtab-link.active {
+            background: linear-gradient(135deg, #2d6a72 0%, #23535a 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(42, 97, 104, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        .btn-admin-primary, .btn-primary {
+            box-shadow: 0 4px 12px rgba(42, 97, 104, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         }
         .admin-card-header {
             background-color: #f8fafc;
@@ -181,8 +329,13 @@
             </span>
         </a>
 
+        @php
+            $pendingBayarCount = \App\Models\Pembayaran::where('status', 'Menunggu verifikasi')->count();
+            $isStudioGroup = request()->routeIs('admin.studio.*', 'admin.fasilitas.*', 'admin.layanan.*', 'admin.promo.*');
+            $isReservasiGroup = request()->routeIs('admin.reservasi.*', 'admin.jadwal.*', 'admin.laporan.*');
+        @endphp
         <div class="small text-uppercase text-secondary fw-semibold px-2 mb-2" style="font-size: 0.7rem; letter-spacing: 0.7px;">
-            Manajemen
+            Menu Utama
         </div>
         <ul class="nav flex-column mb-auto">
             <li class="nav-item">
@@ -191,28 +344,25 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="{{ route('admin.studio.index') }}" class="nav-link {{ request()->routeIs('admin.studio.*') ? 'active' : '' }}">
-                    <i class="bi bi-speaker"></i> Kelola Studio
+                <a href="{{ route('admin.studio.index') }}" class="nav-link {{ $isStudioGroup ? 'active' : '' }}">
+                    <i class="bi bi-speaker"></i> Studio &amp; Layanan
                 </a>
             </li>
             <li class="nav-item">
-                <a href="{{ route('admin.fasilitas.index') }}" class="nav-link {{ request()->routeIs('admin.fasilitas.*') ? 'active' : '' }}">
-                    <i class="bi bi-tools"></i> Fasilitas
+                <a href="{{ route('admin.reservasi.index') }}" class="nav-link {{ $isReservasiGroup ? 'active' : '' }}">
+                    <i class="bi bi-calendar-check"></i> Jadwal &amp; Reservasi
                 </a>
             </li>
             <li class="nav-item">
-                <a href="{{ route('admin.promo.index') }}" class="nav-link {{ request()->routeIs('admin.promo.*') ? 'active' : '' }}">
-                    <i class="bi bi-ticket-perforated"></i> Kode Promo
-                </a>
-            </li>
-            <li class="nav-item">
-                <a href="{{ route('admin.reservasi.index') }}" class="nav-link {{ request()->routeIs('admin.reservasi.*') ? 'active' : '' }}">
-                    <i class="bi bi-calendar-check"></i> Data Reservasi
-                </a>
-            </li>
-            <li class="nav-item">
-                <a href="{{ route('admin.pembayaran.index') }}" class="nav-link {{ request()->routeIs('admin.pembayaran.*') ? 'active' : '' }}">
-                    <i class="bi bi-credit-card"></i> Verifikasi Pembayaran
+                <a href="{{ route('admin.pembayaran.index') }}" class="nav-link justify-content-between {{ request()->routeIs('admin.pembayaran.*') ? 'active' : '' }}">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-credit-card"></i> Verifikasi Pembayaran
+                    </span>
+                    @if($pendingBayarCount > 0)
+                        <span class="badge rounded-pill {{ request()->routeIs('admin.pembayaran.*') ? 'bg-white text-dark' : 'bg-danger text-white' }}">
+                            {{ $pendingBayarCount }}
+                        </span>
+                    @endif
                 </a>
             </li>
             <li class="nav-item">
@@ -222,7 +372,7 @@
             </li>
             <li class="nav-item">
                 <a href="{{ route('admin.ulasan.index') }}" class="nav-link {{ request()->routeIs('admin.ulasan.*') ? 'active' : '' }}">
-                    <i class="bi bi-star-half"></i> Ulasan & Rating
+                    <i class="bi bi-star-half"></i> Ulasan &amp; Rating
                 </a>
             </li>
         </ul>
@@ -238,7 +388,7 @@
     </aside>
 
     <div class="flex-grow-1 d-flex flex-column admin-main-wrapper">
-        <header class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center sticky-top">
+        <header class="px-4 py-3 d-flex justify-content-between align-items-center admin-topbar border-bottom">
             <div class="d-flex align-items-center gap-2">
                 <button class="btn btn-light border btn-sm d-lg-none" type="button" onclick="document.getElementById('adminSidebar').classList.toggle('show')">
                     <i class="bi bi-list fs-5"></i>
@@ -247,11 +397,14 @@
             </div>
             <div class="d-flex align-items-center gap-2">
                 @include('partials.notif-dropdown')
-                <span class="d-none d-sm-inline-flex align-items-center gap-2"
-                      style="background-color: #ffffff; border: 1.5px solid #94a3b8; color: #1e293b; height: 36px; padding: 0 14px; font-size: 0.84rem; font-weight: 600; border-radius: 8px;">
+                <a href="{{ route('admin.profil.edit') }}"
+                   class="d-inline-flex align-items-center gap-2 text-decoration-none topbar-pill-btn"
+                   style="background-color: #ffffff; border: 1.5px solid #94a3b8; color: #1e293b; height: 36px; padding: 0 14px; font-size: 0.84rem; font-weight: 600; border-radius: 8px;"
+                   title="Pengaturan Profil &amp; Password Admin">
                     <i class="bi bi-person-badge" style="color: #2a6168;"></i>
-                    <span>{{ auth()->user()->name }}</span>
-                </span>
+                    <span class="d-none d-sm-inline">{{ auth()->user()->name }}</span>
+                    <i class="bi bi-sliders2 text-secondary d-none d-sm-inline" style="font-size: 0.78rem;"></i>
+                </a>
             </div>
         </header>
 
@@ -283,6 +436,24 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('pointerdown', function (e) {
+        const target = e.target.closest('.btn:not(:disabled), .topbar-pill-btn, .admin-subtab-link');
+        if (!target) return;
+
+        const rect = target.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'btn-ripple-wave';
+        ripple.style.width = size + 'px';
+        ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left - (size / 2)) + 'px';
+        ripple.style.top = (e.clientY - rect.top - (size / 2)) + 'px';
+
+        target.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove());
+    });
+</script>
 @stack('scripts')
 </body>
 </html>

@@ -18,13 +18,13 @@
             @csrf
             @method('PUT')
             <div class="row g-3">
-                <div class="col-md-6">
+                <div class="col-md-5">
                     <label class="form-label fw-semibold">Nama Studio</label>
                     <input type="text" name="nama" class="form-control @error('nama') is-invalid @enderror" value="{{ old('nama', $studio->nama) }}" required>
                     @error('nama')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label fw-semibold">Kapasitas (Orang)</label>
                     <input type="number" name="kapasitas" class="form-control @error('kapasitas') is-invalid @enderror" value="{{ old('kapasitas', $studio->kapasitas) }}" min="1" required>
                     @error('kapasitas')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -34,6 +34,15 @@
                     <label class="form-label fw-semibold">Harga per Jam (Rp)</label>
                     <input type="number" name="harga_per_jam" class="form-control @error('harga_per_jam') is-invalid @enderror" value="{{ old('harga_per_jam', $studio->harga_per_jam) }}" min="0" step="5000" required>
                     @error('harga_per_jam')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Status Studio</label>
+                    <select name="status" class="form-select @error('status') is-invalid @enderror">
+                        <option value="aktif" {{ old('status', $studio->status ?? 'aktif') === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                        <option value="nonaktif" {{ old('status', $studio->status ?? 'aktif') === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                    </select>
+                    @error('status')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="col-12">

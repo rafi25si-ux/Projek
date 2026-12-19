@@ -120,5 +120,8 @@ class DatabaseSeeder extends Seeder
             'berlaku_mulai' => now()->subDays(5)->toDateString(),
             'berlaku_sampai' => now()->addMonths(3)->toDateString(),
         ]);
+
+        // 5. Data Layanan Tambahan / Add-On Sewa Alat
+        $this->call(LayananTambahanSeeder::class);
     }
 }

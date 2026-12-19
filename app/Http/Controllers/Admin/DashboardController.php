@@ -13,6 +13,13 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        if (method_exists(Reservasi::class, 'batalkanKedaluwarsa')) {
+            Reservasi::batalkanKedaluwarsa();
+        }
+        if (method_exists(Reservasi::class, 'selesaikanOtomatisYangHabis')) {
+            Reservasi::selesaikanOtomatisYangHabis();
+        }
+
         $totalStudio = Studio::count();
         $totalPelanggan = User::where('role', 'pelanggan')->count();
         $totalReservasi = Reservasi::count();

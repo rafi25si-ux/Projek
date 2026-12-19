@@ -34,6 +34,7 @@ class StudioController extends Controller
             'deskripsi' => ['required', 'string'],
             'kapasitas' => ['required', 'integer', 'min:1'],
             'harga_per_jam' => ['required', 'numeric', 'min:0'],
+            'status' => ['nullable', 'in:aktif,nonaktif'],
             'fasilitas' => ['nullable', 'array'],
             'fasilitas.*' => ['exists:fasilitas,id'],
             'fotos' => ['nullable', 'array'],
@@ -45,6 +46,7 @@ class StudioController extends Controller
             'deskripsi' => $validated['deskripsi'],
             'kapasitas' => $validated['kapasitas'],
             'harga_per_jam' => $validated['harga_per_jam'],
+            'status' => $validated['status'] ?? 'aktif',
         ]);
 
         if (!empty($validated['fasilitas'])) {
@@ -78,6 +80,7 @@ class StudioController extends Controller
             'deskripsi' => ['required', 'string'],
             'kapasitas' => ['required', 'integer', 'min:1'],
             'harga_per_jam' => ['required', 'numeric', 'min:0'],
+            'status' => ['nullable', 'in:aktif,nonaktif'],
             'fasilitas' => ['nullable', 'array'],
             'fasilitas.*' => ['exists:fasilitas,id'],
             'fotos' => ['nullable', 'array'],
@@ -89,6 +92,7 @@ class StudioController extends Controller
             'deskripsi' => $validated['deskripsi'],
             'kapasitas' => $validated['kapasitas'],
             'harga_per_jam' => $validated['harga_per_jam'],
+            'status' => $validated['status'] ?? $studio->status ?? 'aktif',
         ]);
 
         $studio->fasilitas()->sync($validated['fasilitas'] ?? []);

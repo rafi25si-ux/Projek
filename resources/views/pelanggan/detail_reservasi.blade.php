@@ -41,15 +41,22 @@
         </a>
         <h3 class="fw-bold mt-1 mb-0 text-dark">Detail Reservasi <span style="color: var(--app-accent);">#{{ $kodeBooking }}</span></h3>
     </div>
+    @php
         $bolehBatalH1 = now()->startOfDay()->lt(\Carbon\Carbon::parse($reservasi->tanggal)->startOfDay());
         $bisaDibatalkan = $reservasi->status === 'Menunggu pembayaran'
             || (in_array($reservasi->status, ['Menunggu verifikasi', 'Dikonfirmasi']) && $bolehBatalH1);
+        $bisaReschedule = in_array($reservasi->status, ['Menunggu pembayaran', 'Menunggu verifikasi', 'Dikonfirmasi']) && $bolehBatalH1;
     @endphp
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         @if(in_array($reservasi->status, ['Dikonfirmasi', 'Selesai']))
             <a href="{{ route('riwayat.invoice', $reservasi) }}" target="_blank" class="btn btn-brand">
                 <i class="bi bi-printer me-1"></i> Cetak Invoice
             </a>
+        @endif
+        @if($bisaReschedule)
+            <button type="button" class="btn btn-outline-brand px-3" data-bs-toggle="modal" data-bs-target="#rescheduleModal">
+                <i class="bi bi-calendar2-week me-1"></i> Reschedule Jadwal
+            </button>
         @endif
         @if($bisaDibatalkan)
             <form action="{{ route('riwayat.batal', $reservasi) }}" method="POST" onsubmit="return confirm('Yakin ingin membatalkan reservasi ini?')">
@@ -57,8 +64,8 @@
                 <button type="submit" class="btn btn-outline-danger rounded-2 px-3">Batalkan Pesanan</button>
             </form>
         @elseif(in_array($reservasi->status, ['Menunggu verifikasi', 'Dikonfirmasi']))
-            <button type="button" class="btn btn-outline-secondary rounded-2 px-3" disabled title="Pembatalan hanya dapat dilakukan paling lambat H-1 sebelum tanggal sesi">
-                Batas Batal H-1 Lewat
+            <button type="button" class="btn btn-outline-secondary rounded-2 px-3" disabled title="Pembatalan dan reschedule hanya dapat dilakukan paling lambat H-1 sebelum tanggal sesi">
+                Batas Ubah H-1 Lewat
             </button>
         @endif
     </div>
@@ -100,11 +107,25 @@
                     </div>
                 </div>
 
+                @php
+                    $addonTotal = (int) ($reservasi->biaya_tambahan ?? 0);
+                    $subtotalStudio = max(0, (int) (($reservasi->subtotal ?: $totalBayar) - $addonTotal));
+                @endphp
                 <h6 class="fw-bold text-dark mb-2">Rincian Pembayaran</h6>
                 <div class="detail-row">
-                    <span class="text-muted">Subtotal ({{ $reservasi->durasi_jam }} jam)</span>
-                    <span class="text-dark">Rp {{ number_format($reservasi->subtotal ?: $totalBayar, 0, ',', '.') }}</span>
+                    <span class="text-muted">Sewa Studio ({{ $reservasi->durasi_jam }} jam)</span>
+                    <span class="text-dark">Rp {{ number_format($subtotalStudio, 0, ',', '.') }}</span>
                 </div>
+                @if($reservasi->layanans && $reservasi->layanans->isNotEmpty())
+                    @foreach($reservasi->layanans as $addon)
+                        <div class="detail-row">
+                            <span class="text-muted">
+                                Add-On: {{ $addon->nama_layanan }} ({{ $addon->qty }}x)
+                            </span>
+                            <span class="text-dark">Rp {{ number_format($addon->subtotal, 0, ',', '.') }}</span>
+                        </div>
+                    @endforeach
+                @endif
                 @if(($reservasi->diskon ?? 0) > 0)
                     <div class="detail-row">
                         <span class="text-muted">Diskon {{ $reservasi->promo ? '(' . $reservasi->promo->kode . ')' : '' }}</span>
@@ -290,4 +311,64 @@
     })();
     @endif
 </script>
+
+@if($bisaReschedule)
+<!-- Modal Reschedule Jadwal H-1 -->
+<div class="modal fade" id="rescheduleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form action="{{ route('riwayat.reschedule', $reservasi) }}" method="POST">
+                @csrf
+                <div class="modal-header border-bottom">
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0">Reschedule Jadwal Sesi</h5>
+                        <small class="text-muted">{{ $namaStudio }} &bull; Durasi {{ $reservasi->durasi_jam }} Jam</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-light border small mb-3">
+                        Jadwal saat ini: <strong>{{ \Carbon\Carbon::parse($reservasi->tanggal)->format('d M Y') }}</strong> pukul <strong>{{ substr($reservasi->jam_mulai, 0, 5) }} - {{ substr($reservasi->jam_selesai, 0, 5) }}</strong>.
+                        Perubahan jadwal tersedia hingga H-1 dengan durasi tetap ({{ $reservasi->durasi_jam }} jam) sehingga nominal pembayaran tidak berubah.
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tanggal_baru" class="form-label fw-semibold small text-dark">Tanggal Baru</label>
+                        <input type="date"
+                               name="tanggal_baru"
+                               id="tanggal_baru"
+                               class="form-control"
+                               min="{{ now()->addDay()->toDateString() }}"
+                               value="{{ \Carbon\Carbon::parse($reservasi->tanggal)->gt(now()->addDay()) ? \Carbon\Carbon::parse($reservasi->tanggal)->toDateString() : now()->addDay()->toDateString() }}"
+                               required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="jam_mulai_baru" class="form-label fw-semibold small text-dark">Jam Mulai Baru (Operasional 09:00 &ndash; 22:00)</label>
+                        <select name="jam_mulai_baru" id="jam_mulai_baru" class="form-select" required>
+                            @php
+                                $maxStartHour = max(9, 22 - (int) $reservasi->durasi_jam);
+                                $currentStartH = substr($reservasi->jam_mulai, 0, 5);
+                            @endphp
+                            @for($h = 9; $h <= $maxStartHour; $h++)
+                                @php
+                                    $startOpt = str_pad($h, 2, '0', STR_PAD_LEFT) . ':00';
+                                    $endOpt = str_pad($h + (int) $reservasi->durasi_jam, 2, '0', STR_PAD_LEFT) . ':00';
+                                @endphp
+                                <option value="{{ $startOpt }}" {{ $currentStartH === $startOpt ? 'selected' : '' }}>
+                                    {{ $startOpt }} &ndash; {{ $endOpt }} ({{ $reservasi->durasi_jam }} Jam)
+                                </option>
+                            @endfor
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-brand">Simpan Jadwal Baru</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endif
 @endsection

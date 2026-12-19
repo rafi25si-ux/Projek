@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FasilitasController;
+use App\Http\Controllers\Admin\JadwalAdminController;
+use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\LayananTambahanController;
 use App\Http\Controllers\Admin\PembayaranAdminController;
 use App\Http\Controllers\Admin\PromoController;
 use App\Http\Controllers\Admin\ReservasiAdminController;
@@ -11,7 +14,9 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FavoritController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\NotifikasiController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ReservasiController;
 use App\Http\Controllers\UlasanController;
 use Illuminate\Support\Facades\Route;
@@ -58,6 +63,8 @@ Route::get('/studio/{studio}', function (\App\Models\Studio $studio) {
     return app(HomeController::class)->detail(request(), $studio);
 })->name('studio.detail');
 
+Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
+
 // Autentikasi
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -85,6 +92,7 @@ Route::middleware(['auth', 'role:pelanggan'])->group(function () {
     Route::get('/riwayat/{reservasi}', [ReservasiController::class, 'detail'])->name('riwayat.detail');
     Route::post('/riwayat/{reservasi}/upload-bukti', [ReservasiController::class, 'uploadBukti'])->name('riwayat.upload_bukti');
     Route::post('/riwayat/{reservasi}/batal', [ReservasiController::class, 'batal'])->name('riwayat.batal');
+    Route::post('/riwayat/{reservasi}/reschedule', [ReservasiController::class, 'reschedule'])->name('riwayat.reschedule');
     Route::get('/riwayat/{reservasi}/invoice', [ReservasiController::class, 'invoice'])->name('riwayat.invoice');
 
     Route::get('/favorit', [FavoritController::class, 'index'])->name('favorit.index');
@@ -92,17 +100,23 @@ Route::middleware(['auth', 'role:pelanggan'])->group(function () {
     Route::get('/riwayat/{reservasi}/cek-status', [ReservasiController::class, 'cekStatus'])->name('riwayat.cek-status');
     Route::get('/ulasan', [UlasanController::class, 'index'])->name('ulasan.index');
     Route::post('/ulasan/{reservasi}', [UlasanController::class, 'store'])->name('ulasan.store');
+
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
 });
 
 // Halaman Admin
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/', fn () => redirect()->route('admin.dashboard'));
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/jadwal', [JadwalAdminController::class, 'index'])->name('jadwal.index');
 
     Route::resource('studio', StudioController::class)->except(['show']);
     Route::delete('studio-foto/{foto}', [StudioController::class, 'hapusFoto'])->name('studio.hapus_foto');
 
     Route::resource('fasilitas', FasilitasController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('layanan', LayananTambahanController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('promo', PromoController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::get('/reservasi', [ReservasiAdminController::class, 'index'])->name('reservasi.index');
@@ -118,4 +132,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 
     Route::get('/ulasan', [UlasanAdminController::class, 'index'])->name('ulasan.index');
     Route::delete('/ulasan/{ulasan}', [UlasanAdminController::class, 'destroy'])->name('ulasan.destroy');
+
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
 });

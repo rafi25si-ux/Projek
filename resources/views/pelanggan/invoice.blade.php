@@ -48,7 +48,7 @@
 <div class="container">
     <!-- Tombol Aksi (Tersembunyi saat dicetak) -->
     <div class="d-flex justify-content-end gap-2 mt-4 no-print" style="max-width: 800px; margin: 20px auto 0;">
-        <button onclick="window.print()" class="btn btn-dark fw-semibold">
+        <button onclick="window.print()" class="btn fw-semibold text-white" style="background-color: #2a6168; border-color: #2a6168;">
             Cetak / Simpan PDF
         </button>
         <button onclick="window.close()" class="btn btn-outline-secondary">
@@ -59,13 +59,16 @@
     <div class="invoice-box">
         <!-- Header Invoice -->
         <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4">
-            <div>
-                <h2 class="fw-bold mb-1">Studio Musik Positif</h2>
-                <p class="text-muted small mb-0">Bukti Pembayaran & Reservasi Resmi</p>
+            <div class="d-flex align-items-center gap-3">
+                @include('partials.brand-logo', ['size' => 54])
+                <div>
+                    <h3 class="fw-bold mb-1" style="color: #1e293b;">Studio Musik Positif</h3>
+                    <p class="text-muted small mb-0">Bukti Pembayaran &amp; Reservasi Resmi</p>
+                </div>
             </div>
             <div class="text-end">
-                <h4 class="fw-bold text-warning text-uppercase mb-1">INVOICE</h4>
-                <div class="fw-bold fs-6">#{{ $kodeBooking }}</div>
+                <h4 class="fw-bold text-uppercase mb-1" style="color: #2a6168; letter-spacing: 1px;">INVOICE</h4>
+                <div class="fw-bold fs-6 text-dark">#{{ $kodeBooking }}</div>
                 <span class="badge bg-success mt-1">{{ strtoupper($reservasi->status) }}</span>
             </div>
         </div>
@@ -98,6 +101,10 @@
                     <th class="text-end">Subtotal</th>
                 </tr>
             </thead>
+            @php
+                $addonTotal = (int) ($reservasi->biaya_tambahan ?? 0);
+                $subtotalStudio = max(0, (int) ($subtotal - $addonTotal));
+            @endphp
             <tbody>
                 <tr>
                     <td>
@@ -111,8 +118,21 @@
                         <small class="text-muted">{{ substr($reservasi->jam_mulai, 0, 5) }} - {{ substr($reservasi->jam_selesai, 0, 5) }} WIB</small>
                     </td>
                     <td class="text-center">{{ $reservasi->durasi_jam }} Jam</td>
-                    <td class="text-end">Rp {{ number_format($subtotal, 0, ',', '.') }}</td>
+                    <td class="text-end">Rp {{ number_format($subtotalStudio, 0, ',', '.') }}</td>
                 </tr>
+                @if($reservasi->layanans && $reservasi->layanans->isNotEmpty())
+                    @foreach($reservasi->layanans as $addon)
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">Sewa Alat / Add-On: {{ $addon->nama_layanan }}</div>
+                                <small class="text-muted">Harga satuan: Rp {{ number_format($addon->harga_satuan, 0, ',', '.') }}</small>
+                            </td>
+                            <td class="text-muted small">Tambahan Sesi</td>
+                            <td class="text-center">{{ $addon->qty }}x</td>
+                            <td class="text-end">Rp {{ number_format($addon->subtotal, 0, ',', '.') }}</td>
+                        </tr>
+                    @endforeach
+                @endif
             </tbody>
             <tfoot>
                 <tr>
@@ -127,9 +147,9 @@
                         <td class="text-end text-success">- Rp {{ number_format($reservasi->diskon, 0, ',', '.') }}</td>
                     </tr>
                 @endif
-                <tr class="table-warning">
-                    <th colspan="3" class="text-end fs-5">Total Dibayar</th>
-                    <th class="text-end fs-5">Rp {{ number_format($totalBayar, 0, ',', '.') }}</th>
+                <tr style="background-color: #eaf3f4;">
+                    <th colspan="3" class="text-end fs-5" style="color: #1e293b;">Total Dibayar</th>
+                    <th class="text-end fs-5" style="color: #2a6168;">Rp {{ number_format($totalBayar, 0, ',', '.') }}</th>
                 </tr>
             </tfoot>
         </table>
